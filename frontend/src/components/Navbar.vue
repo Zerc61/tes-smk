@@ -23,11 +23,13 @@ const handleLogout = async () => {
   <nav v-if="currentUser" class="navbar">
     <div class="brand">Mini POS</div>
     <div class="links">
+      <RouterLink to="/pos">Kasir</RouterLink>
+      <RouterLink to="/stock">Daftar Stok</RouterLink>
       <template v-if="currentUser.role === 'admin'">
         <RouterLink to="/categories">Kategori</RouterLink>
         <RouterLink to="/products">Produk</RouterLink>
+        <RouterLink to="/reports">Laporan</RouterLink>
       </template>
-      <RouterLink to="/stock">Daftar Stok</RouterLink>
     </div>
     <div class="user-box">
       <span>{{ currentUser.name }} ({{ currentUser.role }})</span>

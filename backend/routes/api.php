@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -13,6 +14,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Bisa diakses Admin & Kasir (untuk melihat stok / katalog produk)
     Route::get('/products', [ProductController::class, 'index']);
+
+    // Transaksi Kasir Multi-Item & Riwayat/Laporan
+    Route::get('/transactions', [TransactionController::class, 'index']);
+    Route::post('/transactions', [TransactionController::class, 'store']);
 
     // Khusus Admin: kelola master Kategori & Produk
     Route::middleware('role:admin')->group(function () {

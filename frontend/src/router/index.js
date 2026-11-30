@@ -3,6 +3,8 @@ import LoginView from '../views/LoginView.vue';
 import CategoriesView from '../views/CategoriesView.vue';
 import ProductsView from '../views/ProductsView.vue';
 import StockView from '../views/StockView.vue';
+import PosView from '../views/PosView.vue';
+import ReportsView from '../views/ReportsView.vue';
 import { token, user } from '../services/auth';
 
 const routes = [
@@ -26,6 +28,18 @@ const routes = [
     component: StockView,
     meta: { requiresAuth: true },
   },
+  {
+    path: '/pos',
+    name: 'pos',
+    component: PosView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/reports',
+    name: 'reports',
+    component: ReportsView,
+    meta: { requiresAuth: true },
+  },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];
 
@@ -43,11 +57,11 @@ router.beforeEach((to, from, next) => {
   }
 
   if (to.path === '/login' && currentToken && currentUser) {
-    return next(currentUser.role === 'admin' ? '/products' : '/stock');
+    return next(currentUser.role === 'admin' ? '/reports' : '/pos');
   }
 
   if (to.meta.role && currentUser?.role !== to.meta.role) {
-    return next(currentUser?.role === 'admin' ? '/products' : '/stock');
+    return next(currentUser?.role === 'admin' ? '/reports' : '/pos');
   }
 
   next();
