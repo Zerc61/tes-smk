@@ -33,7 +33,7 @@ const routes = [
     path: '/stock-logs',
     name: 'stock-logs',
     component: StockLogsView,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, role: 'admin' },
   },
   {
     path: '/pos',
@@ -45,7 +45,7 @@ const routes = [
     path: '/reports',
     name: 'reports',
     component: ReportsView,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, role: 'admin' },
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];

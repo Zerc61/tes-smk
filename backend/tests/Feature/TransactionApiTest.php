@@ -103,6 +103,15 @@ class TransactionApiTest extends TestCase
             ->assertJsonValidationErrors('items');
     }
 
+    public function test_kasir_receives_403_when_viewing_report(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'kasir']));
+
+        $this->getJson('/api/transactions')
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Akses ditolak. Role tidak memiliki izin.');
+    }
+
     public function test_report_filters_by_date_and_returns_summary(): void
     {
         $user = User::factory()->create(['role' => 'admin']);

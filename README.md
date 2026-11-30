@@ -67,7 +67,9 @@ cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
-# Default .env.example menggunakan SQLite. Jika memakai MySQL, sesuaikan DB_* di .env.
+# Pastikan MySQL/MariaDB berjalan dan database sudah dibuat:
+# CREATE DATABASE mini_pos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+# Sesuaikan DB_USERNAME / DB_PASSWORD di .env dengan kredensial lokal Anda.
 php artisan migrate --seed
 php artisan serve
 ```
@@ -98,6 +100,6 @@ npm run dev
 - [x] *(Bonus)* Audit Log Kartu Stok
 - [x] *(Bonus)* REST API / Vue.js
 
-**Verifikasi instalasi bersih:** alur `composer install` → `cp .env.example .env` → `php artisan key:generate` → `php artisan migrate --seed` → `php artisan serve`, login API, transaksi via API (multi-item juga tercakup dalam test suite), serta `npm install` → `npm run build` → `npm run dev` sudah diuji dari salinan repo tanpa `vendor/`, `node_modules/`, `.env`, dan file database.
+**Verifikasi:** `php artisan test --compact` → 33 test lulus (120 assertion); `npm run build` sukses. Pastikan database `mini_pos` sudah dibuat sebelum menjalankan `php artisan migrate --seed`.
 
 ---

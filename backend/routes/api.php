@@ -16,14 +16,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Bisa diakses Admin & Kasir (untuk melihat stok / katalog produk)
     Route::get('/products', [ProductController::class, 'index']);
 
-    // Kartu Stok / Audit Log Mutasi
-    Route::get('/stock-logs', [StockLogController::class, 'index']);
-
-    // Transaksi Kasir Multi-Item & Riwayat/Laporan
-    Route::get('/transactions', [TransactionController::class, 'index']);
+    // Transaksi Kasir Multi-Item (boleh dibuat Admin & Kasir)
     Route::post('/transactions', [TransactionController::class, 'store']);
 
-    // Khusus Admin: kelola master Kategori & Produk
+    // Khusus Admin: master data, laporan, dan audit log
     Route::middleware('role:admin')->group(function () {
         Route::get('/categories', [CategoryController::class, 'index']);
         Route::post('/categories', [CategoryController::class, 'store']);
@@ -33,5 +29,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/products', [ProductController::class, 'store']);
         Route::put('/products/{product}', [ProductController::class, 'update']);
         Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+
+        Route::get('/transactions', [TransactionController::class, 'index']);
+        Route::get('/stock-logs', [StockLogController::class, 'index']);
     });
 });

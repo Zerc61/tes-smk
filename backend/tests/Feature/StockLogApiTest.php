@@ -20,6 +20,15 @@ class StockLogApiTest extends TestCase
         $this->getJson('/api/stock-logs')->assertUnauthorized();
     }
 
+    public function test_kasir_receives_403_when_viewing_stock_logs(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'kasir']));
+
+        $this->getJson('/api/stock-logs')
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Akses ditolak. Role tidak memiliki izin.');
+    }
+
     public function test_transaction_creates_out_log_with_balance_after_and_invoice_note(): void
     {
         $category = Category::create(['name' => 'Minuman']);
@@ -148,7 +157,7 @@ class StockLogApiTest extends TestCase
         $category = Category::create(['name' => 'Minuman']);
         $firstProduct = $this->createProduct($category->id, 'PRD-001', 4000, 10);
         $secondProduct = $this->createProduct($category->id, 'PRD-002', 8500, 10);
-        $user = User::factory()->create(['role' => 'kasir']);
+        $user = User::factory()->create(['role' => 'admin']);
         Sanctum::actingAs($user);
 
         StockLog::create([
@@ -180,7 +189,7 @@ class StockLogApiTest extends TestCase
 
     public function test_rejects_invalid_type_filter_with_422(): void
     {
-        Sanctum::actingAs(User::factory()->create(['role' => 'kasir']));
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
 
         $this->getJson('/api/stock-logs?type=sideways')
             ->assertUnprocessable()

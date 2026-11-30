@@ -25,8 +25,8 @@ const handleLogout = async () => {
     <div class="links">
       <RouterLink to="/pos">Kasir</RouterLink>
       <RouterLink to="/stock">Daftar Stok</RouterLink>
-      <RouterLink to="/stock-logs">Kartu Stok</RouterLink>
       <template v-if="currentUser.role === 'admin'">
+        <RouterLink to="/stock-logs">Kartu Stok</RouterLink>
         <RouterLink to="/categories">Kategori</RouterLink>
         <RouterLink to="/products">Produk</RouterLink>
         <RouterLink to="/reports">Laporan</RouterLink>
