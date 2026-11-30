@@ -80,6 +80,3 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
 * [ ] *(Bonus)* REST API / Vue.js
 
 ---
-
-**Tips Tambahan Sebelum Membagikan Link Repo:**
-Sebelum Anda membagikan link repository utama ke Muammar dan Anjar, pastikan repository Anda sudah memiliki **minimal 1 file** (yaitu `README.md` di atas) dan sudah di-push ke branch `main`. GitHub tidak akan memunculkan tombol **Fork** jika repository masih kosong melompong (0 commit).
