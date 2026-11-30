@@ -66,12 +66,12 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
 
 
 * **Akun Demo Login:**
-* **Admin:** `email@contoh.com` | Password: `password`
-* **Kasir:** `kasir@contoh.com` | Password: `password`
+* **Admin:** `admin@test.com | Password: `password`
+* **Kasir:** `kasir@test.com` | Password: `password`
 
 
 * **Daftar Fitur yang Berhasil Diselesaikan:**
-* [ ] Autentikasi & Role Admin/Kasir
+* [V] Autentikasi & Role Admin/Kasir
 * [ ] CRUD Kategori & Produk
 * [ ] Transaksi Multi-Item & Pengurangan Stok Otomatis
 * [ ] Laporan Ringkas
