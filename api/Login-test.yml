@@ -8,10 +8,13 @@ http:
   url: http://127.0.0.1:8000/api/login
   body:
     type: json
-    data: ""
+    data: |-
+      {
+        "email": "admin@test.com",
+        "password": "password"
+      }
   auth:
-    type: bearer
-    token: 2|vRU3SkEfP6s8XjkknE5ESZ0uIVd9jedx5Tk3gEy1be0162a2
+    type: none
 
 settings:
   encodeUrl: true
@@ -20,4 +23,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: true
 
-docs: This request retrieves a list of users from the JSONPlaceholder API.
+docs: Login dengan akun demo admin. Simpan token dari response ke variabel Bruno `token` untuk request lain.

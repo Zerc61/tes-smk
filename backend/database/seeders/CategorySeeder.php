@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class CategorySeeder extends Seeder
 {
@@ -12,24 +12,8 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        DB::table('categories')->insert([
-            [
-                'name' => 'Minuman',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'name' => 'Makanan Ringan',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'name' => 'ATK',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-        ]);
+        foreach (['Minuman', 'Makanan Ringan', 'ATK'] as $name) {
+            Category::firstOrCreate(['name' => $name]);
+        }
     }
 }

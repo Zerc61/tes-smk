@@ -8,14 +8,10 @@ http:
   url: http://127.0.0.1:8000/api/me
   body:
     type: json
-    data: |-
-      {
-        "email": "admin@pos.test",
-        "password": "password"
-      }
+    data: ""
   auth:
     type: bearer
-    token: 3|TLoUh3i8b6e6CHlgZPeeSG08WrPYgNZhoPiF2Klrc27f2b75
+    token: "{{token}}"
 
 settings:
   encodeUrl: true
@@ -23,3 +19,5 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+docs: Ambil profil user yang sedang login. Isi variabel Bruno `token` dengan token dari Login-test.

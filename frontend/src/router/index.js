@@ -1,0 +1,56 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import LoginView from '../views/LoginView.vue';
+import CategoriesView from '../views/CategoriesView.vue';
+import ProductsView from '../views/ProductsView.vue';
+import StockView from '../views/StockView.vue';
+import { token, user } from '../services/auth';
+
+const routes = [
+  { path: '/', redirect: '/login' },
+  { path: '/login', name: 'login', component: LoginView },
+  {
+    path: '/categories',
+    name: 'categories',
+    component: CategoriesView,
+    meta: { requiresAuth: true, role: 'admin' },
+  },
+  {
+    path: '/products',
+    name: 'products',
+    component: ProductsView,
+    meta: { requiresAuth: true, role: 'admin' },
+  },
+  {
+    path: '/stock',
+    name: 'stock',
+    component: StockView,
+    meta: { requiresAuth: true },
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+];
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+});
+
+router.beforeEach((to, from, next) => {
+  const currentToken = token.value;
+  const currentUser = user.value;
+
+  if (to.meta.requiresAuth && !currentToken) {
+    return next('/login');
+  }
+
+  if (to.path === '/login' && currentToken && currentUser) {
+    return next(currentUser.role === 'admin' ? '/products' : '/stock');
+  }
+
+  if (to.meta.role && currentUser?.role !== to.meta.role) {
+    return next(currentUser?.role === 'admin' ? '/products' : '/stock');
+  }
+
+  next();
+});
+
+export default router;

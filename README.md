@@ -63,10 +63,10 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
   
   ```bash
   # Tuliskan perintah jika ada langkah khusus (misal: npm install && npm run build)
-
+  ```
 
 * **Akun Demo Login:**
-* **Admin:** `admin@test.com | Password: `password`
+* **Admin:** `admin@test.com` | Password: `password`
 * **Kasir:** `kasir@test.com` | Password: `password`
 
 

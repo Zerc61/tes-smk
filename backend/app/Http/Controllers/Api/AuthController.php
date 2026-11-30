@@ -36,7 +36,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $token = $user->createToken('pos-token')->plainTextToken;
+        $token = $user->createToken('pos-token', ['*'], now()->addDays(30))->plainTextToken;
 
         return response()->json([
             'message' => 'Selamat datang, '.$user->name.'!',
@@ -66,6 +66,12 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        if (! $user) {
+            return response()->json([
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
 
         return response()->json([
             'user' => [
