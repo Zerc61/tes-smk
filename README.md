@@ -57,8 +57,8 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
 
 *Silakan ganti informasi di bawah ini sebelum mengumpulkan link repository:*
 
-* **Nama Lengkap:** [Isi Nama Anda]
-* **Asal Sekolah:** [Isi Nama Sekolah]
+* **Nama Lengkap:** Anjar Wicaksono
+* **Asal Sekolah:** SMKS BAHRUL ULUM SURABAYA
 * **Cara Instalasi Tambahan (jika ada):**
   
   ```bash

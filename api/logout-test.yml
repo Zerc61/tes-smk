@@ -1,0 +1,23 @@
+info:
+  name: logout-test
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/logout
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: 2|vRU3SkEfP6s8XjkknE5ESZ0uIVd9jedx5Tk3gEy1be0162a2
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: This request logs out the authenticated user and revokes the current access token.
