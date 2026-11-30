@@ -20,7 +20,7 @@ const submitLogin = async () => {
     });
 
     setSession(data.token, data.user);
-    router.push(data.user.role === 'admin' ? '/products' : '/stock');
+    router.push(data.user.role === 'admin' ? '/products' : '/pos');
   } catch (err) {
     errorMsg.value = err.response?.data?.message || 'Gagal login. Periksa kembali kredensial.';
   } finally {
@@ -30,49 +30,48 @@ const submitLogin = async () => {
 </script>
 
 <template>
-  <div class="login-card">
-    <h2>Login Mini POS</h2>
-    <p v-if="errorMsg" class="error" role="alert">{{ errorMsg }}</p>
-    <form @submit.prevent="submitLogin">
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" v-model="email" type="email" required placeholder="admin@test.com" />
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" v-model="password" type="password" required placeholder="password" />
-      </div>
-      <button type="submit" :disabled="loading">
-        {{ loading ? 'Memproses...' : 'Masuk' }}
-      </button>
-    </form>
-  </div>
-</template>
+  <main class="login-shell">
+    <section class="login-card">
+      <header class="login-header">
+        <span class="login-logo">
+          <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+        </span>
+        <h1 class="page-title">Login Mini POS</h1>
+        <p class="page-subtitle">Masuk dengan akun Admin atau Kasir untuk mulai.</p>
+      </header>
 
-<style scoped>
-.login-card {
-  max-width: 380px;
-  margin: 48px auto;
-  padding: 24px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 14px;
-  gap: 6px;
-}
-input {
-  padding: 8px 10px;
-}
-button {
-  width: 100%;
-  padding: 10px;
-  cursor: pointer;
-}
-.error {
-  color: #b91c1c;
-  margin-bottom: 12px;
-}
-</style>
+      <div v-if="errorMsg" class="alert alert-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorMsg }}</span>
+      </div>
+
+      <form class="login-form" @submit.prevent="submitLogin">
+        <label class="field">
+          <span class="field-label">Email</span>
+          <input
+            v-model="email"
+            class="input"
+            type="email"
+            required
+            autocomplete="username"
+            placeholder="admin@test.com"
+          />
+        </label>
+        <label class="field">
+          <span class="field-label">Password</span>
+          <input
+            v-model="password"
+            class="input"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="password"
+          />
+        </label>
+        <button type="submit" class="btn btn-primary" :disabled="loading">
+          <span>{{ loading ? 'Memproses...' : 'Masuk' }}</span>
+        </button>
+      </form>
+    </section>
+  </main>
+</template>

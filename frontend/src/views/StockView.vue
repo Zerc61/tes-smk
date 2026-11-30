@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import api, { errorMessage } from '../services/api';
+import { handleProductImageError, productImageUrl } from '../services/productImage';
 
 const products = ref([]);
 const search = ref('');
@@ -42,69 +43,73 @@ onUnmounted(() => window.clearTimeout(debounceTimer));
 </script>
 
 <template>
-  <div>
-    <h2>Daftar Stok Produk</h2>
-    <p v-if="errorMsg" class="error" role="alert">{{ errorMsg }}</p>
-    <p v-if="loading" class="muted" role="status">Memuat stok...</p>
-    <div class="toolbar">
-      <label for="stock-search">Cari nama atau SKU</label>
-      <input
-        id="stock-search"
-        v-model="search"
-        type="search"
-        placeholder="Cari nama atau SKU..."
-        @input="onSearchInput"
-      />
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Daftar Stok Produk</h1>
+        <p class="page-subtitle">Pantau ketersediaan stok dan harga jual produk secara langsung.</p>
+      </div>
+
+      <label class="field field--search">
+        <span class="field-label">Cari nama atau SKU</span>
+        <span class="search-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input
+            v-model="search"
+            class="input input--search"
+            type="search"
+            placeholder="Cari nama atau SKU..."
+            @input="onSearchInput"
+          />
+        </span>
+      </label>
+    </header>
+
+    <div v-if="errorMsg" class="alert alert-error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorMsg }}</span>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">SKU</th>
-          <th scope="col">Nama Produk</th>
-          <th scope="col">Kategori</th>
-          <th scope="col">Harga Jual</th>
-          <th scope="col">Stok Tersedia</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="prod in products" :key="prod.id">
-          <td>{{ prod.sku }}</td>
-          <td>{{ prod.name }}</td>
-          <td>{{ prod.category?.name }}</td>
-          <td>Rp {{ Number(prod.selling_price).toLocaleString('id-ID') }}</td>
-          <td>{{ prod.stock }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</template>
+    <p v-if="loading" class="loading-state" role="status">Memuat stok...</p>
 
-<style scoped>
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-input {
-  padding: 7px 10px;
-  min-width: 240px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  border: 1px solid #cbd5e1;
-  padding: 8px;
-  text-align: left;
-}
-.error {
-  color: #b91c1c;
-}
-.muted {
-  color: #64748b;
-}
-</style>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Foto</th>
+              <th scope="col">SKU</th>
+              <th scope="col">Nama Produk</th>
+              <th scope="col">Kategori</th>
+              <th scope="col" class="text-right">Harga Jual</th>
+              <th scope="col" class="text-right">Stok Tersedia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="prod in products" :key="prod.id">
+              <td>
+                <img
+                  class="table-photo"
+                  :src="productImageUrl(prod)"
+                  :alt="prod.name"
+                  loading="lazy"
+                  @error="handleProductImageError"
+                />
+              </td>
+              <td class="cell-mono">{{ prod.sku }}</td>
+              <td class="cell-title">{{ prod.name }}</td>
+              <td class="cell-muted">{{ prod.category?.name || '-' }}</td>
+              <td class="text-right tabular-nums">
+                Rp {{ Number(prod.selling_price).toLocaleString('id-ID') }}
+              </td>
+              <td class="text-right cell-title tabular-nums">{{ prod.stock }}</td>
+            </tr>
+            <tr v-if="!loading && products.length === 0">
+              <td colspan="6" class="empty-state">Tidak ada produk yang cocok.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</template>

@@ -81,79 +81,93 @@ onMounted(loadData);
 </script>
 
 <template>
-  <div>
-    <h2>Manajemen Kategori</h2>
-    <p v-if="message" class="success" role="status">{{ message }}</p>
-    <p v-if="errorMsg" class="error" role="alert">{{ errorMsg }}</p>
-    <p v-if="loading" class="muted" role="status">Memuat kategori...</p>
+  <main class="page">
+    <header>
+      <h1 class="page-title">Manajemen Kategori</h1>
+      <p class="page-subtitle">Kelola master kategori untuk pengelompokan produk.</p>
+    </header>
 
-    <form @submit.prevent="saveCategory" class="category-form">
-      <label for="category-name">Nama Kategori</label>
-      <input
-        id="category-name"
-        v-model="name"
-        type="text"
-        required
-        maxlength="100"
-        placeholder="Misal: Minuman"
-      />
-      <button type="submit" :disabled="saving">
-        {{ saving ? 'Menyimpan...' : editingId ? 'Update Kategori' : 'Tambah Kategori' }}
-      </button>
-      <button v-if="editingId" type="button" :disabled="saving" @click="resetForm">Batal</button>
-    </form>
+    <div v-if="message" class="alert alert-success" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ message }}</span>
+    </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Nama</th>
-          <th scope="col">Jumlah Produk</th>
-          <th scope="col">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="category in categories" :key="category.id">
-          <td>{{ category.name }}</td>
-          <td>{{ category.products_count }}</td>
-          <td>
-            <button type="button" :disabled="saving" @click="editCategory(category)">Edit</button>
-            <button type="button" :disabled="saving" @click="deleteCategory(category)">Hapus</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <div v-if="errorMsg" class="alert alert-error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorMsg }}</span>
+    </div>
+
+    <section class="section-card">
+      <form class="form-row" @submit.prevent="saveCategory">
+        <label class="field field--grow">
+          <span class="field-label">Nama Kategori</span>
+          <input
+            v-model="name"
+            class="input"
+            type="text"
+            required
+            maxlength="100"
+            placeholder="Misal: Minuman"
+          />
+        </label>
+        <button type="submit" class="btn btn-primary" :disabled="saving || loading">
+          {{ saving ? 'Menyimpan...' : editingId ? 'Update Kategori' : 'Tambah Kategori' }}
+        </button>
+        <button
+          v-if="editingId"
+          type="button"
+          class="btn btn-secondary"
+          :disabled="saving"
+          @click="resetForm"
+        >
+          Batal
+        </button>
+      </form>
+    </section>
+
+    <p v-if="loading" class="loading-state" role="status">Memuat kategori...</p>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Nama</th>
+              <th scope="col" class="text-right">Jumlah Produk</th>
+              <th scope="col" class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="category in categories" :key="category.id">
+              <td class="cell-title">{{ category.name }}</td>
+              <td class="text-right cell-title tabular-nums">{{ category.products_count }}</td>
+              <td>
+                <div class="action-group">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    :disabled="saving"
+                    @click="editCategory(category)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    :disabled="saving"
+                    @click="deleteCategory(category)"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!loading && categories.length === 0">
+              <td colspan="3" class="empty-state">Belum ada kategori.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
 </template>
-
-<style scoped>
-.category-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-input,
-button {
-  padding: 7px 9px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  border: 1px solid #cbd5e1;
-  padding: 8px;
-  text-align: left;
-}
-.success {
-  color: #15803d;
-}
-.error {
-  color: #b91c1c;
-}
-.muted {
-  color: #64748b;
-}
-</style>

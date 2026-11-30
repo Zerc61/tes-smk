@@ -8,6 +8,9 @@ import PosView from '../views/PosView.vue';
 import ReportsView from '../views/ReportsView.vue';
 import { token, user } from '../services/auth';
 
+const adminHome = '/products';
+const kasirHome = '/pos';
+
 const routes = [
   { path: '/', redirect: '/login' },
   { path: '/login', name: 'login', component: LoginView },
@@ -27,7 +30,7 @@ const routes = [
     path: '/stock',
     name: 'stock',
     component: StockView,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, role: 'admin' },
   },
   {
     path: '/stock-logs',
@@ -39,7 +42,7 @@ const routes = [
     path: '/pos',
     name: 'pos',
     component: PosView,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, role: 'kasir' },
   },
   {
     path: '/reports',
@@ -58,17 +61,18 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const currentToken = token.value;
   const currentUser = user.value;
+  const homeFor = (role) => (role === 'admin' ? adminHome : kasirHome);
 
   if (to.meta.requiresAuth && !currentToken) {
     return next('/login');
   }
 
   if (to.path === '/login' && currentToken && currentUser) {
-    return next(currentUser.role === 'admin' ? '/reports' : '/pos');
+    return next(homeFor(currentUser.role));
   }
 
   if (to.meta.role && currentUser?.role !== to.meta.role) {
-    return next(currentUser?.role === 'admin' ? '/reports' : '/pos');
+    return next(homeFor(currentUser?.role));
   }
 
   next();

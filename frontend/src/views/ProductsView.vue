@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import api, { errorMessage } from '../services/api';
+import { handleProductImageError, productImageUrl } from '../services/productImage';
 
 const products = ref([]);
 const categories = ref([]);
@@ -110,120 +111,168 @@ onMounted(loadData);
 </script>
 
 <template>
-  <div>
-    <h2>Manajemen Produk</h2>
-    <p v-if="message" class="success" role="status">{{ message }}</p>
-    <p v-if="errorMsg" class="error" role="alert">{{ errorMsg }}</p>
-    <p v-if="loading" class="muted" role="status">Memuat produk...</p>
+  <main class="page">
+    <header>
+      <h1 class="page-title">Manajemen Produk</h1>
+      <p class="page-subtitle">Kelola master produk, harga beli, harga jual, dan stok awal.</p>
+    </header>
 
-    <form @submit.prevent="saveProduct" class="product-form">
-      <label for="product-category">Kategori</label>
-      <select id="product-category" v-model="form.category_id" required>
-        <option value="" disabled>Pilih Kategori</option>
-        <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-          {{ cat.name }}
-        </option>
-      </select>
-      <label for="product-sku">Kode/SKU</label>
-      <input id="product-sku" v-model="form.sku" type="text" required placeholder="PRD-006" />
-      <label for="product-name">Nama Produk</label>
-      <input id="product-name" v-model="form.name" type="text" required placeholder="Nama Produk" />
-      <label for="product-purchase">Harga Beli</label>
-      <input
-        id="product-purchase"
-        v-model.number="form.purchase_price"
-        type="number"
-        min="0"
-        step="0.01"
-        required
-      />
-      <label for="product-selling">Harga Jual</label>
-      <input
-        id="product-selling"
-        v-model.number="form.selling_price"
-        type="number"
-        min="0"
-        step="0.01"
-        required
-      />
-      <label for="product-stock">Stok</label>
-      <input
-        id="product-stock"
-        v-model.number="form.stock"
-        type="number"
-        min="0"
-        step="1"
-        required
-      />
-      <button type="submit" :disabled="saving || loading">
-        {{ saving ? 'Menyimpan...' : editingId ? 'Update Produk' : 'Tambah Produk' }}
-      </button>
-      <button v-if="editingId" type="button" :disabled="saving" @click="resetForm">Batal</button>
-    </form>
+    <div v-if="message" class="alert alert-success" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ message }}</span>
+    </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">SKU</th>
-          <th scope="col">Nama Produk</th>
-          <th scope="col">Kategori</th>
-          <th scope="col">Harga Beli</th>
-          <th scope="col">Harga Jual</th>
-          <th scope="col">Stok</th>
-          <th scope="col">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="prod in products" :key="prod.id">
-          <td>{{ prod.sku }}</td>
-          <td>{{ prod.name }}</td>
-          <td>{{ prod.category?.name }}</td>
-          <td>{{ Number(prod.purchase_price).toLocaleString('id-ID') }}</td>
-          <td>{{ Number(prod.selling_price).toLocaleString('id-ID') }}</td>
-          <td>{{ prod.stock }}</td>
-          <td>
-            <button type="button" :disabled="saving" @click="editProduct(prod)">Edit</button>
-            <button type="button" :disabled="saving" @click="deleteProduct(prod)">Hapus</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <div v-if="errorMsg" class="alert alert-error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorMsg }}</span>
+    </div>
+
+    <section class="section-card">
+      <form class="form-grid" @submit.prevent="saveProduct">
+        <label class="field">
+          <span class="field-label">Kategori</span>
+          <select v-model="form.category_id" class="select" required>
+            <option value="" disabled>Pilih Kategori</option>
+            <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+              {{ cat.name }}
+            </option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Kode/SKU</span>
+          <input
+            v-model="form.sku"
+            class="input input--mono"
+            type="text"
+            required
+            placeholder="PRD-006"
+          />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Nama Produk</span>
+          <input
+            v-model="form.name"
+            class="input"
+            type="text"
+            required
+            placeholder="Nama Produk"
+          />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Harga Beli</span>
+          <input
+            v-model.number="form.purchase_price"
+            class="input tabular-nums"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Harga Jual</span>
+          <input
+            v-model.number="form.selling_price"
+            class="input tabular-nums"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Stok</span>
+          <input
+            v-model.number="form.stock"
+            class="input tabular-nums"
+            type="number"
+            min="0"
+            step="1"
+            required
+          />
+        </label>
+
+        <div class="form-actions">
+          <button v-if="editingId" type="button" class="btn btn-secondary" :disabled="saving" @click="resetForm">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-primary" :disabled="saving || loading">
+            {{ saving ? 'Menyimpan...' : editingId ? 'Update Produk' : 'Tambah Produk' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <p v-if="loading" class="loading-state" role="status">Memuat produk...</p>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Foto</th>
+              <th scope="col">SKU</th>
+              <th scope="col">Nama Produk</th>
+              <th scope="col">Kategori</th>
+              <th scope="col" class="text-right">Harga Beli</th>
+              <th scope="col" class="text-right">Harga Jual</th>
+              <th scope="col" class="text-right">Stok</th>
+              <th scope="col" class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="prod in products" :key="prod.id">
+              <td>
+                <img
+                  class="table-photo"
+                  :src="productImageUrl(prod)"
+                  :alt="prod.name"
+                  loading="lazy"
+                  @error="handleProductImageError"
+                />
+              </td>
+              <td class="cell-mono">{{ prod.sku }}</td>
+              <td class="cell-title">{{ prod.name }}</td>
+              <td class="cell-muted">{{ prod.category?.name || '-' }}</td>
+              <td class="text-right cell-muted tabular-nums">
+                {{ Number(prod.purchase_price).toLocaleString('id-ID') }}
+              </td>
+              <td class="text-right tabular-nums">
+                {{ Number(prod.selling_price).toLocaleString('id-ID') }}
+              </td>
+              <td class="text-right cell-title tabular-nums">{{ prod.stock }}</td>
+              <td>
+                <div class="action-group">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    :disabled="saving"
+                    @click="editProduct(prod)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    :disabled="saving"
+                    @click="deleteProduct(prod)"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!loading && products.length === 0">
+              <td colspan="8" class="empty-state">Belum ada produk.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
 </template>
-
-<style scoped>
-.product-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.product-form label {
-  font-size: 0.85rem;
-  color: #475569;
-}
-input,
-select,
-button {
-  padding: 7px 9px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  border: 1px solid #cbd5e1;
-  padding: 8px;
-  text-align: left;
-}
-.success {
-  color: #15803d;
-}
-.error {
-  color: #b91c1c;
-}
-.muted {
-  color: #64748b;
-}
-</style>

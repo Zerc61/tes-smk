@@ -24,7 +24,7 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
 
 ### A. Fitur Wajib (Core Features)
 1. **Autentikasi & Hak Akses:**
-   * Halaman login dengan minimal 2 role: **Admin** (kelola master data & laporan) dan **Kasir** (hanya dapat mengakses halaman transaksi & melihat daftar stok).
+   * Halaman login dengan minimal 2 role: **Admin** (kelola master data & laporan) dan **Kasir** (hanya dapat mengakses halaman transaksi kasir).
 2. **Manajemen Kategori & Produk (CRUD):**
    * Admin dapat menambah, mengubah, dan menghapus kategori serta produk (`Nama Produk`, `Kode/SKU`, `Kategori`, `Harga Beli`, `Harga Jual`, `Stok`).
 3. **Transaksi Kasir (Multi-Item):**
@@ -89,6 +89,11 @@ npm run dev
 
 * **Admin:** `admin@test.com` | Password: `password`
 * **Kasir:** `kasir@test.com` | Password: `password`
+
+**Akses Menu Frontend:**
+
+* **Admin:** Daftar Stok, Kartu Stok, Kategori, Produk, Laporan.
+* **Kasir:** Kasir saja — tanpa menu master data, daftar stok, kartu stok, atau laporan.
 
 **Daftar Fitur yang Berhasil Diselesaikan:**
 

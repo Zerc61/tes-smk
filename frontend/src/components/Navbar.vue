@@ -7,6 +7,24 @@ import { clearSession, user } from '../services/auth';
 const router = useRouter();
 const currentUser = computed(() => user.value);
 
+const adminLinks = [
+  { to: '/stock', label: 'Daftar Stok', icon: 'inventory_2' },
+  { to: '/stock-logs', label: 'Kartu Stok', icon: 'swap_vert' },
+  { to: '/categories', label: 'Kategori', icon: 'category' },
+  { to: '/products', label: 'Produk', icon: 'package_2' },
+  { to: '/reports', label: 'Laporan', icon: 'bar_chart' },
+];
+
+const kasirLinks = [{ to: '/pos', label: 'Kasir', icon: 'storefront' }];
+
+const links = computed(() =>
+  currentUser.value?.role === 'admin' ? adminLinks : kasirLinks,
+);
+
+const homePath = computed(() =>
+  currentUser.value?.role === 'admin' ? '/products' : '/pos',
+);
+
 const handleLogout = async () => {
   try {
     await api.post('/logout');
@@ -20,58 +38,34 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <nav v-if="currentUser" class="navbar">
-    <div class="brand">Mini POS</div>
-    <div class="links">
-      <RouterLink to="/pos">Kasir</RouterLink>
-      <RouterLink to="/stock">Daftar Stok</RouterLink>
-      <template v-if="currentUser.role === 'admin'">
-        <RouterLink to="/stock-logs">Kartu Stok</RouterLink>
-        <RouterLink to="/categories">Kategori</RouterLink>
-        <RouterLink to="/products">Produk</RouterLink>
-        <RouterLink to="/reports">Laporan</RouterLink>
-      </template>
-    </div>
-    <div class="user-box">
-      <span>{{ currentUser.name }} ({{ currentUser.role }})</span>
-      <button type="button" @click="handleLogout">Logout</button>
-    </div>
-  </nav>
-</template>
+  <header v-if="currentUser" class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <RouterLink :to="homePath" class="brand">
+          <span class="logo-mark">
+            <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>
+          </span>
+          <span>Mini POS</span>
+        </RouterLink>
 
-<style scoped>
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 20px;
-  background: #1e293b;
-  color: #fff;
-  gap: 16px;
-}
-.brand {
-  font-weight: 700;
-}
-.links {
-  display: flex;
-  gap: 14px;
-}
-.links a {
-  color: #cbd5e1;
-  text-decoration: none;
-}
-.links a.router-link-active {
-  color: #38bdf8;
-  font-weight: 600;
-}
-.user-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.9rem;
-}
-button {
-  padding: 6px 12px;
-  cursor: pointer;
-}
-</style>
+        <nav class="nav-links" aria-label="Navigasi Utama">
+          <RouterLink v-for="link in links" :key="link.to" :to="link.to" class="nav-link">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ link.icon }}</span>
+            <span>{{ link.label }}</span>
+          </RouterLink>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-pill">
+          <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+          <span class="user-label">{{ currentUser.name }} ({{ currentUser.role }})</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" @click="handleLogout">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+</template>

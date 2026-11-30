@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import api, { errorMessage } from '../services/api';
+import { handleProductImageError, productImageUrl } from '../services/productImage';
 
 const startDate = ref('');
 const endDate = ref('');
@@ -13,8 +14,14 @@ const loading = ref(false);
 const errorMsg = ref('');
 
 const fetchReport = async () => {
-  loading.value = true;
   errorMsg.value = '';
+
+  if (startDate.value && endDate.value && endDate.value < startDate.value) {
+    errorMsg.value = 'Tanggal akhir tidak boleh sebelum tanggal awal.';
+    return;
+  }
+
+  loading.value = true;
   try {
     const params = {};
     if (startDate.value) {
@@ -44,110 +51,99 @@ onMounted(fetchReport);
 </script>
 
 <template>
-  <div>
-    <h2>Laporan Ringkas Transaksi</h2>
+  <main class="page">
+    <header>
+      <h1 class="page-title">Laporan Ringkas Transaksi</h1>
+      <p class="page-subtitle">Rekap transaksi dan total omzet berdasarkan rentang tanggal.</p>
+    </header>
 
-    <div class="filter-bar">
-      <label>
-        Dari Tanggal:
-        <input v-model="startDate" type="date" />
-      </label>
-      <label>
-        Sampai Tanggal:
-        <input v-model="endDate" type="date" />
-      </label>
-      <button type="button" :disabled="loading" @click="fetchReport">Filter</button>
-      <button type="button" :disabled="loading" @click="resetFilter">Reset</button>
+    <section class="section-card">
+      <form class="form-row" @submit.prevent="fetchReport">
+        <label class="field field--grow">
+          <span class="field-label">Dari Tanggal</span>
+          <input v-model="startDate" class="input" type="date" />
+        </label>
+        <label class="field field--grow">
+          <span class="field-label">Sampai Tanggal</span>
+          <input v-model="endDate" class="input" type="date" />
+        </label>
+        <div class="action-group">
+          <button type="submit" class="btn btn-primary" :disabled="loading">Filter</button>
+          <button type="button" class="btn btn-secondary" :disabled="loading" @click="resetFilter">
+            Reset
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div v-if="errorMsg" class="alert alert-error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorMsg }}</span>
     </div>
 
-    <p v-if="errorMsg" class="error" role="alert">{{ errorMsg }}</p>
+    <section class="summary-grid">
+      <article class="summary-card">
+        <span class="summary-label">Total Transaksi</span>
+        <strong class="summary-value">{{ summary.total_transactions }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Total Omzet</span>
+        <strong class="summary-value">
+          Rp {{ Number(summary.total_revenue).toLocaleString('id-ID') }}
+        </strong>
+      </article>
+    </section>
 
-    <div class="summary-grid">
-      <div class="summary-card">
-        <span>Total Transaksi</span>
-        <strong>{{ summary.total_transactions }}</strong>
-      </div>
-      <div class="summary-card">
-        <span>Total Omzet</span>
-        <strong>Rp {{ Number(summary.total_revenue).toLocaleString('id-ID') }}</strong>
+    <p v-if="loading" class="loading-state" role="status">Memuat data...</p>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Invoice</th>
+              <th scope="col">Tanggal</th>
+              <th scope="col">Kasir</th>
+              <th scope="col">Item Terjual</th>
+              <th scope="col" class="text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="trx in transactions" :key="trx.id">
+              <td class="cell-mono">{{ trx.invoice_number }}</td>
+              <td class="cell-muted tabular-nums">
+                {{ new Date(trx.created_at).toLocaleString('id-ID') }}
+              </td>
+              <td>{{ trx.cashier?.name || '-' }}</td>
+              <td>
+                <ul class="item-list tabular-nums">
+                  <li v-for="item in trx.items" :key="item.id" class="item-with-photo">
+                    <img
+                      class="table-photo"
+                      :src="productImageUrl(item.product)"
+                      :alt="item.product?.name || 'Produk'"
+                      loading="lazy"
+                      @error="handleProductImageError"
+                    />
+                    <span>
+                      {{ item.product?.name }} ({{ item.quantity }} × Rp
+                      {{ Number(item.unit_price).toLocaleString('id-ID') }})
+                    </span>
+                  </li>
+                </ul>
+              </td>
+              <td class="text-right cell-title tabular-nums">
+                Rp {{ Number(trx.total_amount).toLocaleString('id-ID') }}
+              </td>
+            </tr>
+            <tr v-if="!loading && transactions.length === 0">
+              <td colspan="5" class="empty-state">
+                Belum ada data transaksi pada rentang tanggal ini.
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
-
-    <p v-if="loading" class="muted" role="status">Memuat data...</p>
-    <table v-else>
-      <thead>
-        <tr>
-          <th scope="col">Invoice</th>
-          <th scope="col">Tanggal</th>
-          <th scope="col">Kasir</th>
-          <th scope="col">Item Terjual</th>
-          <th scope="col">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="trx in transactions" :key="trx.id">
-          <td>{{ trx.invoice_number }}</td>
-          <td>{{ new Date(trx.created_at).toLocaleString('id-ID') }}</td>
-          <td>{{ trx.cashier?.name || '-' }}</td>
-          <td>
-            <ul class="item-list">
-              <li v-for="item in trx.items" :key="item.id">
-                {{ item.product?.name }} ({{ item.quantity }} × Rp
-                {{ Number(item.unit_price).toLocaleString('id-ID') }})
-              </li>
-            </ul>
-          </td>
-          <td>Rp {{ Number(trx.total_amount).toLocaleString('id-ID') }}</td>
-        </tr>
-        <tr v-if="transactions.length === 0">
-          <td colspan="5">Belum ada data transaksi pada rentang tanggal ini.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  </main>
 </template>
-
-<style scoped>
-.filter-bar {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.summary-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 12px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  border: 1px solid #cbd5e1;
-  padding: 8px;
-  text-align: left;
-  vertical-align: top;
-}
-.item-list {
-  margin: 0;
-  padding-left: 16px;
-}
-.error {
-  color: #b91c1c;
-}
-.muted {
-  color: #64748b;
-}
-</style>
