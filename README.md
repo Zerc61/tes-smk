@@ -55,28 +55,49 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
 
 ## 4. Catatan Peserta (Wajib Diisi di Repo Fork Anda)
 
-*Silakan ganti informasi di bawah ini sebelum mengumpulkan link repository:*
-
 * **Nama Lengkap:** Anjar Wicaksono
 * **Asal Sekolah:** SMKS BAHRUL ULUM SURABAYA
-* **Cara Instalasi Tambahan (jika ada):**
-  
-  ```bash
-  # Tuliskan perintah jika ada langkah khusus (misal: npm install && npm run build)
-  ```
 
-* **Akun Demo Login:**
+### Cara Menjalankan Aplikasi
+
+**Backend (Laravel 13):**
+
+```bash
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+# Default .env.example menggunakan SQLite. Jika memakai MySQL, sesuaikan DB_* di .env.
+php artisan migrate --seed
+php artisan serve
+```
+
+**Frontend (Vue 3 + Vite) — jalankan di terminal terpisah:**
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+> `cp .env.example .env` pada frontend bersifat opsional karena `VITE_API_URL` sudah memiliki nilai default `http://127.0.0.1:8000/api`. Untuk build produksi, jalankan `npm run build`.
+
+**Akun Demo Login** *(sesuai `database/seeders/UserSeeder.php`)*:
+
 * **Admin:** `admin@test.com` | Password: `password`
 * **Kasir:** `kasir@test.com` | Password: `password`
 
+**Daftar Fitur yang Berhasil Diselesaikan:**
 
-* **Daftar Fitur yang Berhasil Diselesaikan:**
-* [V] Autentikasi & Role Admin/Kasir
-* [ ] CRUD Kategori & Produk
-* [ ] Transaksi Multi-Item & Pengurangan Stok Otomatis
-* [ ] Laporan Ringkas
-* [ ] *(Bonus)* DB Transaction
-* [ ] *(Bonus)* Audit Log Kartu Stok
-* [ ] *(Bonus)* REST API / Vue.js
+- [x] Autentikasi & Role Admin/Kasir
+- [x] CRUD Kategori & Produk
+- [x] Transaksi Multi-Item & Pengurangan Stok Otomatis
+- [x] Laporan Ringkas
+- [x] *(Bonus)* DB Transaction
+- [x] *(Bonus)* Audit Log Kartu Stok
+- [x] *(Bonus)* REST API / Vue.js
+
+**Verifikasi instalasi bersih:** alur `composer install` → `cp .env.example .env` → `php artisan key:generate` → `php artisan migrate --seed` → `php artisan serve`, login API, transaksi via API (multi-item juga tercakup dalam test suite), serta `npm install` → `npm run build` → `npm run dev` sudah diuji dari salinan repo tanpa `vendor/`, `node_modules/`, `.env`, dan file database.
 
 ---
