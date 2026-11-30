@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\StockLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -47,7 +49,22 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
         ]);
 
-        $product = Product::create($validated)->load('category');
+        $product = DB::transaction(function () use ($validated, $request) {
+            $product = Product::create($validated);
+
+            if ((int) $product->stock > 0) {
+                StockLog::create([
+                    'product_id' => $product->id,
+                    'user_id' => $request->user()?->id,
+                    'type' => 'in',
+                    'quantity' => (int) $product->stock,
+                    'balance_after' => (int) $product->stock,
+                    'note' => 'Stok awal produk baru',
+                ]);
+            }
+
+            return $product;
+        })->load('category');
 
         return response()->json([
             'message' => 'Produk berhasil ditambahkan.',
@@ -66,7 +83,27 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
         ]);
 
-        $product->update($validated);
+        $product = DB::transaction(function () use ($validated, $product, $request) {
+            $oldStock = (int) $product->stock;
+
+            $product->update($validated);
+
+            $newStock = (int) $product->stock;
+
+            if ($newStock !== $oldStock) {
+                StockLog::create([
+                    'product_id' => $product->id,
+                    'user_id' => $request->user()?->id,
+                    'type' => $newStock > $oldStock ? 'in' : 'out',
+                    'quantity' => abs($newStock - $oldStock),
+                    'balance_after' => $newStock,
+                    'note' => 'Penyesuaian stok manual oleh Admin',
+                ]);
+            }
+
+            return $product;
+        });
+
         $product->load('category');
 
         return response()->json([

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\StockLogController;
 use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Bisa diakses Admin & Kasir (untuk melihat stok / katalog produk)
     Route::get('/products', [ProductController::class, 'index']);
+
+    // Kartu Stok / Audit Log Mutasi
+    Route::get('/stock-logs', [StockLogController::class, 'index']);
 
     // Transaksi Kasir Multi-Item & Riwayat/Laporan
     Route::get('/transactions', [TransactionController::class, 'index']);

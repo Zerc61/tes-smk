@@ -3,6 +3,7 @@ import LoginView from '../views/LoginView.vue';
 import CategoriesView from '../views/CategoriesView.vue';
 import ProductsView from '../views/ProductsView.vue';
 import StockView from '../views/StockView.vue';
+import StockLogsView from '../views/StockLogsView.vue';
 import PosView from '../views/PosView.vue';
 import ReportsView from '../views/ReportsView.vue';
 import { token, user } from '../services/auth';
@@ -26,6 +27,12 @@ const routes = [
     path: '/stock',
     name: 'stock',
     component: StockView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/stock-logs',
+    name: 'stock-logs',
+    component: StockLogsView,
     meta: { requiresAuth: true },
   },
   {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\StockLog;
 use App\Models\Transaction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -112,7 +113,18 @@ class TransactionController extends Controller
                         'subtotal' => $row['subtotal'],
                     ]);
 
-                    $row['product']->decrement('stock', $row['quantity']);
+                    $newStock = (int) $row['product']->stock - $row['quantity'];
+
+                    $row['product']->update(['stock' => $newStock]);
+
+                    StockLog::create([
+                        'product_id' => $row['product']->id,
+                        'user_id' => $request->user()->id,
+                        'type' => 'out',
+                        'quantity' => $row['quantity'],
+                        'balance_after' => $newStock,
+                        'note' => "Penjualan {$invoiceNumber}",
+                    ]);
                 }
 
                 return $trx->load(['cashier:id,name,email,role', 'items.product:id,name,sku']);
