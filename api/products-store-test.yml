@@ -1,0 +1,86 @@
+info:
+  name: products-store-test
+  type: http
+  seq: 24
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/products
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: multipart-form
+    data:
+      - name: category_id
+        type: text
+        value: "{{firstCategoryId}}"
+      - name: name
+        type: text
+        value: Produk Uji API
+      - name: sku
+        type: text
+        value: "{{uniqueSku}}"
+      - name: purchase_price
+        type: text
+        value: "5000"
+      - name: selling_price
+        type: text
+        value: "7500"
+      - name: stock
+        type: text
+        value: "10"
+      - name: image
+        type: file
+        value: "@file(../backend/public/image/prd-001.jpg)"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("firstCategoryId")) {
+          throw new Error("Jalankan categories-index-test.yml terlebih dahulu.");
+        }
+        bru.setVar("uniqueSku", "PRD-API-" + Date.now());
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("createdProductId", res.body.data.id);
+          bru.setVar("createdProductSku", res.body.data.sku);
+        }
+    - type: tests
+      code: |-
+        test("status 201", function() {
+          expect(res.status).to.equal(201);
+        });
+        test("pesan berhasil", function() {
+          expect(res.body.message).to.contain("berhasil");
+        });
+        test("SKU sesuai", function() {
+          expect(res.body.data.sku).to.equal(bru.getVar("uniqueSku"));
+        });
+        test("foto produk tersimpan", function() {
+          expect(res.body.data.image).to.match(/^storage\/products\//);
+        });
+        test("relasi kategori dimuat", function() {
+          expect(res.body.data.category).to.be.an("object");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Buat produk baru (Admin).
+
+  **Prasyarat:** `Login-test.yml` dan `categories-index-test.yml`.
+
+  **Variabel yang disimpan:** `createdProductId`, `createdProductSku`.
+
+  **Ekspektasi:** HTTP 201, `image` tersimpan di `storage/products/`, dan relasi `category` dimuat.
