@@ -20,7 +20,7 @@ const submitLogin = async () => {
     });
 
     setSession(data.token, data.user);
-    router.push(data.user.role === 'admin' ? '/products' : '/pos');
+    router.push(data.user.role === 'admin' ? '/dashboard' : '/pos');
   } catch (err) {
     errorMsg.value = err.response?.data?.message || 'Gagal login. Periksa kembali kredensial.';
   } finally {

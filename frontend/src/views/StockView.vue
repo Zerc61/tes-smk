@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
+import PageHeader from '../components/PageHeader.vue';
 import api, { errorMessage } from '../services/api';
 import { handleProductImageError, productImageUrl } from '../services/productImage';
 
@@ -38,78 +39,114 @@ const onSearchInput = () => {
   debounceTimer = window.setTimeout(fetchStock, 300);
 };
 
+const stockTone = (stock) => {
+  if (Number(stock) === 0) {
+    return 'badge-out';
+  }
+  if (Number(stock) <= 5) {
+    return 'badge-warn';
+  }
+  return 'badge-in';
+};
+
+const stockLabel = (stock) => {
+  if (Number(stock) === 0) {
+    return 'Habis';
+  }
+  if (Number(stock) <= 5) {
+    return 'Menipis';
+  }
+  return 'Aman';
+};
+
 onMounted(fetchStock);
 onUnmounted(() => window.clearTimeout(debounceTimer));
 </script>
 
 <template>
   <main class="page">
-    <header class="page-header">
-      <div>
-        <h1 class="page-title">Daftar Stok Produk</h1>
-        <p class="page-subtitle">Pantau ketersediaan stok dan harga jual produk secara langsung.</p>
-      </div>
-
-      <label class="field field--search">
-        <span class="field-label">Cari nama atau SKU</span>
-        <span class="search-wrap">
-          <span class="material-symbols-outlined" aria-hidden="true">search</span>
-          <input
-            v-model="search"
-            class="input input--search"
-            type="search"
-            placeholder="Cari nama atau SKU..."
-            @input="onSearchInput"
-          />
-        </span>
-      </label>
-    </header>
+    <PageHeader
+      title="Daftar stok"
+      subtitle="Pantau ketersediaan dan harga jual seluruh produk."
+    >
+      <template #actions>
+        <label class="field field--search">
+          <span class="field-label">Cari nama atau SKU</span>
+          <span class="search-wrap">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input
+              v-model="search"
+              class="input input--search"
+              type="search"
+              placeholder="Cari produk..."
+              @input="onSearchInput"
+            />
+          </span>
+        </label>
+      </template>
+    </PageHeader>
 
     <div v-if="errorMsg" class="alert alert-error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>
       <span>{{ errorMsg }}</span>
     </div>
 
-    <p v-if="loading" class="loading-state" role="status">Memuat stok...</p>
+    <section class="table-card">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="table-title">Ketersediaan produk</h2>
+          <p class="table-meta">{{ products.length }} produk ditampilkan</p>
+        </div>
+      </div>
 
-    <div class="table-card">
       <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
-              <th scope="col">Foto</th>
-              <th scope="col">SKU</th>
-              <th scope="col">Nama Produk</th>
+              <th scope="col">Produk</th>
               <th scope="col">Kategori</th>
-              <th scope="col" class="text-right">Harga Jual</th>
-              <th scope="col" class="text-right">Stok Tersedia</th>
+              <th scope="col" class="text-right">Harga jual</th>
+              <th scope="col" class="text-right">Stok</th>
+              <th scope="col">Status</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="prod in products" :key="prod.id">
               <td>
-                <img
-                  class="table-photo"
-                  :src="productImageUrl(prod)"
-                  :alt="prod.name"
-                  loading="lazy"
-                  @error="handleProductImageError"
-                />
+                <div class="product-cell">
+                  <img
+                    class="table-photo"
+                    :src="productImageUrl(prod)"
+                    :alt="prod.name"
+                    loading="lazy"
+                    @error="handleProductImageError"
+                  />
+                  <div class="product-cell-text">
+                    <span class="cell-title">{{ prod.name }}</span>
+                    <span class="cell-mono">{{ prod.sku }}</span>
+                  </div>
+                </div>
               </td>
-              <td class="cell-mono">{{ prod.sku }}</td>
-              <td class="cell-title">{{ prod.name }}</td>
               <td class="cell-muted">{{ prod.category?.name || '-' }}</td>
               <td class="text-right tabular-nums">
                 Rp {{ Number(prod.selling_price).toLocaleString('id-ID') }}
               </td>
               <td class="text-right cell-title tabular-nums">{{ prod.stock }}</td>
+              <td>
+                <span class="badge" :class="stockTone(prod.stock)">
+                  {{ stockLabel(prod.stock) }}
+                </span>
+              </td>
             </tr>
             <tr v-if="!loading && products.length === 0">
-              <td colspan="6" class="empty-state">Tidak ada produk yang cocok.</td>
+              <td colspan="5" class="empty-state">Tidak ada produk yang cocok.</td>
+            </tr>
+            <tr v-if="loading">
+              <td colspan="5" class="loading-state">Memuat stok...</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   </main>
 </template>

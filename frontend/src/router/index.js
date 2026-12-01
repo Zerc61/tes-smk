@@ -1,19 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import LoginView from '../views/LoginView.vue';
+import DashboardView from '../views/DashboardView.vue';
 import CategoriesView from '../views/CategoriesView.vue';
 import ProductsView from '../views/ProductsView.vue';
 import StockView from '../views/StockView.vue';
 import StockLogsView from '../views/StockLogsView.vue';
 import PosView from '../views/PosView.vue';
+import HistoryView from '../views/HistoryView.vue';
 import ReportsView from '../views/ReportsView.vue';
 import { token, user } from '../services/auth';
 
-const adminHome = '/products';
+const adminHome = '/dashboard';
 const kasirHome = '/pos';
 
 const routes = [
   { path: '/', redirect: '/login' },
   { path: '/login', name: 'login', component: LoginView },
+  {
+    path: '/dashboard',
+    name: 'dashboard',
+    component: DashboardView,
+    meta: { requiresAuth: true, role: 'admin' },
+  },
   {
     path: '/categories',
     name: 'categories',
@@ -42,6 +50,12 @@ const routes = [
     path: '/pos',
     name: 'pos',
     component: PosView,
+    meta: { requiresAuth: true, role: 'kasir' },
+  },
+  {
+    path: '/history',
+    name: 'history',
+    component: HistoryView,
     meta: { requiresAuth: true, role: 'kasir' },
   },
   {

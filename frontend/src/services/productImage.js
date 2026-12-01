@@ -20,6 +20,16 @@ const imagesByName = {
 export const defaultProductImage = `${assetBaseUrl}/image/default.jpg`;
 
 export const productImageUrl = (product) => {
+  const storedImage = String(product?.image || '').trim();
+
+  if (storedImage) {
+    if (/^https?:\/\//i.test(storedImage)) {
+      return storedImage;
+    }
+
+    return `${assetBaseUrl}/${storedImage.replace(/^\/+/, '')}`;
+  }
+
   const sku = String(product?.sku || '').trim().toUpperCase();
   const name = String(product?.name || '').trim();
   const filename = imagesBySku[sku] || imagesByName[name] || 'default.jpg';

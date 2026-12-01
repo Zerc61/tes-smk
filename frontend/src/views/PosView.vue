@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import AppModal from '../components/AppModal.vue';
 import api, { errorMessage } from '../services/api';
+import ReceiptModal from '../components/ReceiptModal.vue';
 import { handleProductImageError, productImageUrl } from '../services/productImage';
 
 const products = ref([]);
@@ -11,17 +13,16 @@ const submitting = ref(false);
 const loading = ref(false);
 const message = ref('');
 const errorMsg = ref('');
-const lastInvoice = ref(null);
+const showConfirm = ref(false);
+const showReceipt = ref(false);
+const receiptTransaction = ref(null);
 
-const fetchProducts = async ({ seedFirst = false } = {}) => {
+const fetchProducts = async () => {
   loading.value = true;
   errorMsg.value = '';
   try {
     const { data } = await api.get('/products');
     products.value = data.data;
-    if (seedFirst && cart.value.length === 0 && products.value.length > 0) {
-      cart.value = [{ product_id: products.value[0].id, quantity: 1 }];
-    }
   } catch (err) {
     errorMsg.value = errorMessage(err, 'Gagal memuat daftar produk.');
   } finally {
@@ -135,11 +136,28 @@ const updateQty = (productId, event) => {
   event.target.value = value;
 };
 
+const formatRupiah = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+
 const resetCart = () => {
   cart.value = [];
   message.value = '';
   errorMsg.value = '';
-  lastInvoice.value = null;
+};
+
+const openConfirm = () => {
+  if (!canSubmit.value) {
+    return;
+  }
+
+  message.value = '';
+  errorMsg.value = '';
+  showConfirm.value = true;
+};
+
+const closeConfirm = () => {
+  if (!submitting.value) {
+    showConfirm.value = false;
+  }
 };
 
 const submitTransaction = async () => {
@@ -147,9 +165,9 @@ const submitTransaction = async () => {
     return;
   }
 
+  showConfirm.value = false;
   message.value = '';
   errorMsg.value = '';
-  lastInvoice.value = null;
   submitting.value = true;
 
   const items = cartItems.value.map((item) => ({
@@ -160,7 +178,8 @@ const submitTransaction = async () => {
   try {
     const { data } = await api.post('/transactions', { items });
     message.value = data.message;
-    lastInvoice.value = data.data;
+    receiptTransaction.value = data.data;
+    showReceipt.value = true;
     cart.value = [];
     await fetchProducts();
   } catch (err) {
@@ -170,16 +189,20 @@ const submitTransaction = async () => {
   }
 };
 
-onMounted(() => fetchProducts({ seedFirst: true }));
+const closeReceipt = () => {
+  showReceipt.value = false;
+};
+
+onMounted(fetchProducts);
 </script>
 
 <template>
   <main class="pos-page">
     <section class="pos-catalog">
       <header class="pos-catalog-header">
-        <div class="pos-catalog-title">
-          <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
-          <h1 class="page-title">Transaksi Kasir (Multi-Item)</h1>
+        <div class="page-heading">
+          <h1 class="page-title">Kasir</h1>
+          <p class="page-subtitle">Pilih produk, atur jumlah, lalu buat transaksi.</p>
         </div>
         <label class="search-wrap pos-search">
           <span class="material-symbols-outlined" aria-hidden="true">search</span>
@@ -193,14 +216,14 @@ onMounted(() => fetchProducts({ seedFirst: true }));
         </label>
       </header>
 
-      <div class="category-pills" role="tablist" aria-label="Filter Kategori">
+      <div class="category-pills" role="group" aria-label="Filter Kategori">
         <button
           v-for="category in categories"
           :key="category"
           type="button"
           class="cat-pill"
           :class="{ 'is-active': activeCategory === category }"
-          :aria-selected="activeCategory === category"
+          :aria-pressed="activeCategory === category"
           @click="activeCategory = category"
         >
           <span>{{ category }}</span>
@@ -225,7 +248,9 @@ onMounted(() => fetchProducts({ seedFirst: true }));
               loading="lazy"
               @error="handleProductImageError"
             />
-            <span class="stock-chip">Stok: {{ product.stock }}</span>
+            <span class="stock-chip" :class="{ 'is-low': Number(product.stock) <= 5 }">
+              Stok {{ product.stock }}
+            </span>
           </div>
           <div>
             <h2 class="product-name">{{ product.name }}</h2>
@@ -256,8 +281,8 @@ onMounted(() => fetchProducts({ seedFirst: true }));
     <aside class="cart-panel">
       <header class="cart-header">
         <h2 class="cart-title">
-          <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
           <span>Keranjang</span>
+          <span class="badge badge-muted">{{ totalQuantity }} item</span>
         </h2>
         <button
           type="button"
@@ -272,12 +297,7 @@ onMounted(() => fetchProducts({ seedFirst: true }));
 
       <div v-if="message" class="alert alert-success" role="status">
         <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-        <span>
-          {{ message }}
-          <strong v-if="lastInvoice?.invoice_number">
-            — {{ lastInvoice.invoice_number }}
-          </strong>
-        </span>
+        <span>{{ message }}</span>
       </div>
 
       <div v-if="errorMsg && cartItems.length" class="alert alert-error" role="alert">
@@ -287,7 +307,9 @@ onMounted(() => fetchProducts({ seedFirst: true }));
 
       <div class="cart-items">
         <div v-if="cartItems.length === 0" class="cart-empty">
-          Keranjang masih kosong. Pilih produk di sebelah kiri.
+          <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
+          <strong>Keranjang masih kosong</strong>
+          <p>Pilih produk di katalog untuk mulai membuat transaksi.</p>
         </div>
 
         <article v-for="item in cartItems" :key="item.product.id" class="cart-item">
@@ -364,13 +386,56 @@ onMounted(() => fetchProducts({ seedFirst: true }));
         </div>
         <button
           type="button"
-          class="btn btn-accent"
+          class="btn btn-primary"
           :disabled="!canSubmit"
-          @click="submitTransaction"
+          @click="openConfirm"
         >
-          {{ submitting ? 'Menyimpan...' : 'Simpan Transaksi' }}
+          {{ submitting ? 'Membuat...' : 'Buat Transaksi' }}
         </button>
       </footer>
     </aside>
+
+    <AppModal
+      :open="showConfirm"
+      title="Buat transaksi ini?"
+      subtitle="Periksa kembali item dan total sebelum transaksi dibuat."
+      :close-disabled="submitting"
+      wide
+      @close="closeConfirm"
+    >
+      <div class="modal-summary">
+        <div v-for="item in cartItems" :key="item.product.id" class="modal-item-row">
+          <span>
+            {{ item.product.name }}
+            <span class="cell-muted">× {{ item.quantity }}</span>
+          </span>
+          <span class="tabular-nums">{{ formatRupiah(item.subtotal) }}</span>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <span class="cell-muted">Jumlah item</span>
+        <span class="cell-title tabular-nums">{{ totalQuantity }} item</span>
+      </div>
+      <div class="summary-row summary-row--total">
+        <span class="cell-title">Total keseluruhan</span>
+        <span class="summary-total">{{ formatRupiah(grandTotal) }}</span>
+      </div>
+
+      <template #footer>
+        <button type="button" class="btn btn-secondary" :disabled="submitting" @click="closeConfirm">
+          Batal
+        </button>
+        <button type="button" class="btn btn-primary" :disabled="submitting" @click="submitTransaction">
+          {{ submitting ? 'Membuat...' : 'Ya, buat transaksi' }}
+        </button>
+      </template>
+    </AppModal>
+
+    <ReceiptModal
+      :open="showReceipt"
+      :transaction="receiptTransaction"
+      @close="closeReceipt"
+    />
   </main>
 </template>

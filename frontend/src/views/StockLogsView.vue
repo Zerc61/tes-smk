@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
+import PageHeader from '../components/PageHeader.vue';
 import api, { errorMessage } from '../services/api';
 import { handleProductImageError, productImageUrl } from '../services/productImage';
 
@@ -57,16 +58,16 @@ onMounted(async () => {
 
 <template>
   <main class="page">
-    <header>
-      <h1 class="page-title">Kartu Stok (Riwayat Mutasi Stok)</h1>
-      <p class="page-subtitle">Audit trail seluruh perubahan stok masuk dan keluar produk.</p>
-    </header>
+    <PageHeader
+      title="Kartu stok"
+      subtitle="Audit trail seluruh perubahan stok masuk dan keluar."
+    />
 
-    <section class="section-card filter-grid">
+    <section class="filter-bar">
       <label class="field">
         <span class="field-label">Produk</span>
         <select v-model="selectedProduct" class="select" @change="fetchLogs">
-          <option value="">Semua Produk</option>
+          <option value="">Semua produk</option>
           <option v-for="product in products" :key="product.id" :value="product.id">
             {{ product.sku }} - {{ product.name }}
           </option>
@@ -74,9 +75,9 @@ onMounted(async () => {
       </label>
 
       <label class="field">
-        <span class="field-label">Jenis Mutasi</span>
+        <span class="field-label">Jenis mutasi</span>
         <select v-model="selectedType" class="select" @change="fetchLogs">
-          <option value="">Semua Mutasi</option>
+          <option value="">Semua mutasi</option>
           <option value="in">Masuk (IN)</option>
           <option value="out">Keluar (OUT)</option>
         </select>
@@ -88,18 +89,23 @@ onMounted(async () => {
       <span>{{ errorMsg }}</span>
     </div>
 
-    <p v-if="loading" class="loading-state" role="status">Memuat riwayat mutasi...</p>
+    <section class="table-card">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="table-title">Riwayat mutasi</h2>
+          <p class="table-meta">{{ logs.length }} mutasi ditampilkan</p>
+        </div>
+      </div>
 
-    <div class="table-card">
       <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
               <th scope="col">Waktu</th>
               <th scope="col">Produk</th>
-              <th scope="col">Jenis Mutasi</th>
+              <th scope="col">Mutasi</th>
               <th scope="col" class="text-right">Perubahan</th>
-              <th scope="col" class="text-right">Sisa Stok</th>
+              <th scope="col" class="text-right">Sisa stok</th>
               <th scope="col">Keterangan</th>
             </tr>
           </thead>
@@ -115,28 +121,34 @@ onMounted(async () => {
                     loading="lazy"
                     @error="handleProductImageError"
                   />
-                  <span>{{ log.product?.sku }} - {{ log.product?.name }}</span>
+                  <div class="product-cell-text">
+                    <span class="cell-title">{{ log.product?.name }}</span>
+                    <span class="cell-mono">{{ log.product?.sku }}</span>
+                  </div>
                 </div>
               </td>
               <td>
-                <span v-if="log.type === 'in'" class="badge badge-in">Masuk (IN)</span>
-                <span v-else class="badge badge-out">Keluar (OUT)</span>
+                <span v-if="log.type === 'in'" class="badge badge-in">Masuk</span>
+                <span v-else class="badge badge-out">Keluar</span>
               </td>
               <td
                 class="text-right cell-title tabular-nums"
-                :style="{ color: log.type === 'in' ? 'var(--success)' : 'var(--error)' }"
+                :class="log.type === 'in' ? 'movement-in' : 'movement-out'"
               >
                 {{ log.type === 'in' ? '+' : '-' }}{{ log.quantity }}
               </td>
-              <td class="text-right cell-title tabular-nums">{{ log.balance_after }}</td>
+              <td class="text-right tabular-nums">{{ log.balance_after }}</td>
               <td class="cell-muted">{{ log.note || '-' }}</td>
             </tr>
             <tr v-if="!loading && logs.length === 0">
               <td colspan="6" class="empty-state">Belum ada data mutasi stok.</td>
             </tr>
+            <tr v-if="loading">
+              <td colspan="6" class="loading-state">Memuat riwayat mutasi...</td>
+            </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   </main>
 </template>

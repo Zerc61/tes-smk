@@ -24,7 +24,7 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
 
 ### A. Fitur Wajib (Core Features)
 1. **Autentikasi & Hak Akses:**
-   * Halaman login dengan minimal 2 role: **Admin** (kelola master data & laporan) dan **Kasir** (hanya dapat mengakses halaman transaksi kasir).
+   * Halaman login dengan minimal 2 role: **Admin** (kelola master data & laporan) dan **Kasir** (hanya dapat mengakses halaman transaksi kasir dan riwayat transaksinya).
 2. **Manajemen Kategori & Produk (CRUD):**
    * Admin dapat menambah, mengubah, dan menghapus kategori serta produk (`Nama Produk`, `Kode/SKU`, `Kategori`, `Harga Beli`, `Harga Jual`, `Stok`).
 3. **Transaksi Kasir (Multi-Item):**
@@ -49,7 +49,7 @@ Selamat datang di tahap seleksi teknis magang. Pada tes ini, Anda diminta memban
   * 1 akun demo **Admin**
   * 1 akun demo **Kasir**
   * Minimal 5 data produk contoh
-* Aplikasi harus bisa langsung dijalankan di komputer penguji dengan perintah standar (`composer install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan migrate --seed`, `php artisan serve`).
+* Aplikasi harus bisa langsung dijalankan di komputer penguji dengan perintah standar (`composer install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan migrate --seed`, `php artisan storage:link`, `php artisan serve`).
 
 ---
 
@@ -71,6 +71,7 @@ php artisan key:generate
 # CREATE DATABASE mini_pos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 # Sesuaikan DB_USERNAME / DB_PASSWORD di .env dengan kredensial lokal Anda.
 php artisan migrate --seed
+php artisan storage:link
 php artisan serve
 ```
 
@@ -92,19 +93,20 @@ npm run dev
 
 **Akses Menu Frontend:**
 
-* **Admin:** Daftar Stok, Kartu Stok, Kategori, Produk, Laporan.
-* **Kasir:** Kasir saja — tanpa menu master data, daftar stok, kartu stok, atau laporan.
+* **Admin:** Dashboard, Produk, Kategori, Daftar Stok, Kartu Stok, Rekap Transaksi. Menu admin memakai sidebar berkelompok (Ringkasan, Inventori, Laporan) dan berubah menjadi drawer pada layar kecil.
+* **Kasir:** Kasir dan Riwayat — navigasi atas tanpa menu master data, daftar stok, kartu stok, atau laporan.
+* **Riwayat Kasir:** menampilkan transaksi milik kasir yang sedang login. Klik transaksi untuk melihat dan mencetak struk.
 
 **Daftar Fitur yang Berhasil Diselesaikan:**
 
 - [x] Autentikasi & Role Admin/Kasir
 - [x] CRUD Kategori & Produk
 - [x] Transaksi Multi-Item & Pengurangan Stok Otomatis
+- [x] Konfirmasi "Buat Transaksi" + Struk Transaksi
+- [x] Riwayat Transaksi Kasir + Lihat/Cetak Struk
 - [x] Laporan Ringkas
 - [x] *(Bonus)* DB Transaction
 - [x] *(Bonus)* Audit Log Kartu Stok
 - [x] *(Bonus)* REST API / Vue.js
-
-**Verifikasi:** `php artisan test --compact` → 33 test lulus (120 assertion); `npm run build` sukses. Pastikan database `mini_pos` sudah dibuat sebelum menjalankan `php artisan migrate --seed`.
 
 ---

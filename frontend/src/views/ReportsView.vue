@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
+import PageHeader from '../components/PageHeader.vue';
 import api, { errorMessage } from '../services/api';
 import { handleProductImageError, productImageUrl } from '../services/productImage';
 
@@ -47,64 +48,69 @@ const resetFilter = () => {
   fetchReport();
 };
 
+const formatRupiah = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+
 onMounted(fetchReport);
 </script>
 
 <template>
   <main class="page">
-    <header>
-      <h1 class="page-title">Laporan Ringkas Transaksi</h1>
-      <p class="page-subtitle">Rekap transaksi dan total omzet berdasarkan rentang tanggal.</p>
-    </header>
+    <PageHeader
+      title="Laporan transaksi"
+      subtitle="Rekap transaksi dan omzet berdasarkan rentang tanggal."
+    />
 
-    <section class="section-card">
-      <form class="form-row" @submit.prevent="fetchReport">
-        <label class="field field--grow">
-          <span class="field-label">Dari Tanggal</span>
-          <input v-model="startDate" class="input" type="date" />
-        </label>
-        <label class="field field--grow">
-          <span class="field-label">Sampai Tanggal</span>
-          <input v-model="endDate" class="input" type="date" />
-        </label>
-        <div class="action-group">
-          <button type="submit" class="btn btn-primary" :disabled="loading">Filter</button>
-          <button type="button" class="btn btn-secondary" :disabled="loading" @click="resetFilter">
-            Reset
-          </button>
-        </div>
-      </form>
-    </section>
+    <form class="filter-bar filter-bar--report" @submit.prevent="fetchReport">
+      <label class="field">
+        <span class="field-label">Dari tanggal</span>
+        <input v-model="startDate" class="input" type="date" />
+      </label>
+      <label class="field">
+        <span class="field-label">Sampai tanggal</span>
+        <input v-model="endDate" class="input" type="date" />
+      </label>
+      <div class="action-group filter-actions">
+        <button type="submit" class="btn btn-primary" :disabled="loading">Terapkan</button>
+        <button type="button" class="btn btn-secondary" :disabled="loading" @click="resetFilter">
+          Reset
+        </button>
+      </div>
+    </form>
 
     <div v-if="errorMsg" class="alert alert-error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>
       <span>{{ errorMsg }}</span>
     </div>
 
-    <section class="summary-grid">
-      <article class="summary-card">
-        <span class="summary-label">Total Transaksi</span>
-        <strong class="summary-value">{{ summary.total_transactions }}</strong>
+    <section class="stat-strip" aria-label="Ringkasan laporan">
+      <article class="stat stat--lead">
+        <span class="stat-label">Total omzet</span>
+        <strong class="stat-value">{{ formatRupiah(summary.total_revenue) }}</strong>
+        <span class="stat-meta">Sesuai rentang tanggal dipilih</span>
       </article>
-      <article class="summary-card">
-        <span class="summary-label">Total Omzet</span>
-        <strong class="summary-value">
-          Rp {{ Number(summary.total_revenue).toLocaleString('id-ID') }}
-        </strong>
+      <article class="stat">
+        <span class="stat-label">Total transaksi</span>
+        <strong class="stat-value">{{ summary.total_transactions }}</strong>
+        <span class="stat-meta">Transaksi tercatat</span>
       </article>
     </section>
 
-    <p v-if="loading" class="loading-state" role="status">Memuat data...</p>
+    <section class="table-card">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="table-title">Rincian transaksi</h2>
+          <p class="table-meta">{{ transactions.length }} transaksi ditampilkan</p>
+        </div>
+      </div>
 
-    <div class="table-card">
       <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
               <th scope="col">Invoice</th>
-              <th scope="col">Tanggal</th>
+              <th scope="col">Waktu</th>
               <th scope="col">Kasir</th>
-              <th scope="col">Item Terjual</th>
+              <th scope="col">Item terjual</th>
               <th scope="col" class="text-right">Total</th>
             </tr>
           </thead>
@@ -126,24 +132,27 @@ onMounted(fetchReport);
                       @error="handleProductImageError"
                     />
                     <span>
-                      {{ item.product?.name }} ({{ item.quantity }} × Rp
-                      {{ Number(item.unit_price).toLocaleString('id-ID') }})
+                      {{ item.product?.name }} ({{ item.quantity }} ×
+                      {{ formatRupiah(item.unit_price) }})
                     </span>
                   </li>
                 </ul>
               </td>
               <td class="text-right cell-title tabular-nums">
-                Rp {{ Number(trx.total_amount).toLocaleString('id-ID') }}
+                {{ formatRupiah(trx.total_amount) }}
               </td>
             </tr>
             <tr v-if="!loading && transactions.length === 0">
               <td colspan="5" class="empty-state">
-                Belum ada data transaksi pada rentang tanggal ini.
+                Belum ada transaksi pada rentang tanggal ini.
               </td>
+            </tr>
+            <tr v-if="loading">
+              <td colspan="5" class="loading-state">Memuat laporan...</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   </main>
 </template>
