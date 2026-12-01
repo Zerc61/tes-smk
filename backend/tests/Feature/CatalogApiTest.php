@@ -7,6 +7,8 @@ use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -85,6 +87,33 @@ class CatalogApiTest extends TestCase
 
     public function test_admin_can_create_product_and_returns_201(): void
     {
+        Storage::fake('public');
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+        $category = Category::create(['name' => 'Minuman']);
+
+        $response = $this->post('/api/products', [
+            'category_id' => $category->id,
+            'name' => 'Air Mineral',
+            'sku' => 'PRD-001',
+            'image' => UploadedFile::fake()->image('produk.jpg'),
+            'purchase_price' => 2500,
+            'selling_price' => 4000,
+            'stock' => 10,
+        ], ['Accept' => 'application/json']);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.sku', 'PRD-001')
+            ->assertJsonPath('data.category.name', 'Minuman');
+
+        $this->assertDatabaseHas('products', ['sku' => 'PRD-001', 'stock' => 10]);
+
+        $image = Product::where('sku', 'PRD-001')->value('image');
+        $this->assertStringStartsWith('storage/products/', $image);
+        Storage::disk('public')->assertExists(substr($image, strlen('storage/')));
+    }
+
+    public function test_admin_cannot_create_product_without_image(): void
+    {
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
         $category = Category::create(['name' => 'Minuman']);
 
@@ -97,11 +126,10 @@ class CatalogApiTest extends TestCase
             'stock' => 10,
         ]);
 
-        $response->assertCreated()
-            ->assertJsonPath('data.sku', 'PRD-001')
-            ->assertJsonPath('data.category.name', 'Minuman');
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['image' => 'Foto produk wajib diunggah.']);
 
-        $this->assertDatabaseHas('products', ['sku' => 'PRD-001', 'stock' => 10]);
+        $this->assertDatabaseCount('products', 0);
     }
 
     public function test_kasir_can_list_products_without_purchase_price(): void

@@ -7,6 +7,8 @@ use App\Models\Product;
 use App\Models\StockLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -57,18 +59,20 @@ class StockLogApiTest extends TestCase
 
     public function test_product_creation_logs_initial_stock(): void
     {
+        Storage::fake('public');
         $category = Category::create(['name' => 'Minuman']);
         $user = User::factory()->create(['role' => 'admin']);
         Sanctum::actingAs($user);
 
-        $response = $this->postJson('/api/products', [
+        $response = $this->post('/api/products', [
             'category_id' => $category->id,
             'name' => 'Air Mineral',
             'sku' => 'PRD-001',
+            'image' => UploadedFile::fake()->image('produk.jpg'),
             'purchase_price' => 2500,
             'selling_price' => 4000,
             'stock' => 12,
-        ]);
+        ], ['Accept' => 'application/json']);
 
         $response->assertCreated();
 
@@ -84,17 +88,19 @@ class StockLogApiTest extends TestCase
 
     public function test_product_creation_without_stock_does_not_create_log(): void
     {
+        Storage::fake('public');
         $category = Category::create(['name' => 'Minuman']);
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->postJson('/api/products', [
+        $this->post('/api/products', [
             'category_id' => $category->id,
             'name' => 'Air Mineral',
             'sku' => 'PRD-001',
+            'image' => UploadedFile::fake()->image('produk.jpg'),
             'purchase_price' => 2500,
             'selling_price' => 4000,
             'stock' => 0,
-        ])->assertCreated();
+        ], ['Accept' => 'application/json'])->assertCreated();
 
         $this->assertDatabaseCount('stock_logs', 0);
     }
@@ -203,6 +209,7 @@ class StockLogApiTest extends TestCase
             'category_id' => $categoryId,
             'name' => "Produk {$sku}",
             'sku' => $sku,
+            'image' => 'image/prd-001.jpg',
             'purchase_price' => $sellingPrice / 2,
             'selling_price' => $sellingPrice,
             'stock' => $stock,

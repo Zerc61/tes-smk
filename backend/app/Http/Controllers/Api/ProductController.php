@@ -8,6 +8,7 @@ use App\Models\StockLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -44,10 +45,15 @@ class ProductController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:150'],
             'sku' => ['required', 'string', 'max:60', 'unique:products,sku'],
+            'image' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
             'purchase_price' => ['required', 'numeric', 'min:0'],
             'selling_price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
-        ]);
+        ], $this->imageMessages());
+
+        $imagePath = $this->storeProductImage($request);
+        unset($validated['image']);
+        $validated['image'] = $imagePath;
 
         $product = DB::transaction(function () use ($validated, $request) {
             $product = Product::create($validated);
@@ -78,10 +84,24 @@ class ProductController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:150'],
             'sku' => ['required', 'string', 'max:60', 'unique:products,sku,'.$product->id],
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
             'purchase_price' => ['required', 'numeric', 'min:0'],
             'selling_price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
-        ]);
+        ], $this->imageMessages());
+
+        if (blank($product->image) && ! $request->hasFile('image')) {
+            throw ValidationException::withMessages([
+                'image' => 'Foto produk wajib diunggah.',
+            ]);
+        }
+
+        $imagePath = $this->storeProductImage($request);
+        unset($validated['image']);
+
+        if ($imagePath) {
+            $validated['image'] = $imagePath;
+        }
 
         $product = DB::transaction(function () use ($validated, $product, $request) {
             $oldStock = (int) $product->stock;
@@ -110,6 +130,28 @@ class ProductController extends Controller
             'message' => 'Produk berhasil diperbarui.',
             'data' => $product,
         ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function imageMessages(): array
+    {
+        return [
+            'image.required' => 'Foto produk wajib diunggah.',
+            'image.image' => 'Berkas foto produk harus berupa gambar.',
+            'image.mimes' => 'Foto produk harus berformat JPG, PNG, atau WebP.',
+            'image.max' => 'Ukuran foto produk maksimal 2 MB.',
+        ];
+    }
+
+    private function storeProductImage(Request $request): ?string
+    {
+        if (! $request->hasFile('image')) {
+            return null;
+        }
+
+        return 'storage/'.$request->file('image')->store('products', 'public');
     }
 
     public function destroy(Product $product): JsonResponse
