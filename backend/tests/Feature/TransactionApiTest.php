@@ -112,6 +112,43 @@ class TransactionApiTest extends TestCase
             ->assertJsonPath('message', 'Akses ditolak. Role tidak memiliki izin.');
     }
 
+    public function test_kasir_history_only_returns_own_transactions_with_items(): void
+    {
+        $category = Category::create(['name' => 'Minuman']);
+        $product = $this->createProduct($category->id, 'PRD-001', 4000, 10);
+        $kasir = User::factory()->create(['role' => 'kasir']);
+        $otherKasir = User::factory()->create(['role' => 'kasir']);
+
+        $ownTransaction = Transaction::create([
+            'invoice_number' => 'INV-MINE',
+            'user_id' => $kasir->id,
+            'total_amount' => 8000,
+        ]);
+        $ownTransaction->items()->create([
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'unit_price' => 4000,
+            'subtotal' => 8000,
+        ]);
+
+        Transaction::create([
+            'invoice_number' => 'INV-OTHER',
+            'user_id' => $otherKasir->id,
+            'total_amount' => 4000,
+        ]);
+
+        Sanctum::actingAs($kasir);
+
+        $response = $this->getJson('/api/transactions/history');
+
+        $response->assertOk()
+            ->assertJsonPath('summary.total_transactions', 1)
+            ->assertJsonPath('summary.total_revenue', 8000)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.invoice_number', 'INV-MINE')
+            ->assertJsonPath('data.0.items.0.product.name', $product->name);
+    }
+
     public function test_report_filters_by_date_and_returns_summary(): void
     {
         $user = User::factory()->create(['role' => 'admin']);

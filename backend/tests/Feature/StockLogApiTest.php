@@ -188,6 +188,7 @@ class StockLogApiTest extends TestCase
         $response->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.product.sku', $firstProduct->sku)
+            ->assertJsonPath('data.0.product.image', $firstProduct->image)
             ->assertJsonPath('data.0.user.name', $user->name)
             ->assertJsonPath('data.0.type', 'out')
             ->assertJsonPath('data.0.balance_after', 8);

@@ -21,7 +21,7 @@ class TransactionController extends Controller
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
         ]);
 
-        $query = Transaction::with(['cashier:id,name,email,role', 'items.product:id,name,sku'])
+        $query = Transaction::with(['cashier:id,name,email,role', 'items.product:id,name,sku,image'])
             ->orderByDesc('created_at');
 
         if (! empty($validated['start_date'])) {
@@ -33,6 +33,23 @@ class TransactionController extends Controller
         }
 
         $transactions = $query->get();
+
+        return response()->json([
+            'summary' => [
+                'total_transactions' => $transactions->count(),
+                'total_revenue' => (float) $transactions->sum('total_amount'),
+            ],
+            'data' => $transactions,
+        ]);
+    }
+
+    public function history(Request $request): JsonResponse
+    {
+        $transactions = Transaction::with(['cashier:id,name,email,role', 'items.product:id,name,sku,image'])
+            ->where('user_id', $request->user()->id)
+            ->orderByDesc('created_at')
+            ->limit(100)
+            ->get();
 
         return response()->json([
             'summary' => [
@@ -127,7 +144,7 @@ class TransactionController extends Controller
                     ]);
                 }
 
-                return $trx->load(['cashier:id,name,email,role', 'items.product:id,name,sku']);
+                return $trx->load(['cashier:id,name,email,role', 'items.product:id,name,sku,image']);
             });
 
             return response()->json([

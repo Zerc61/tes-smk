@@ -50,7 +50,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): JsonResponse
     {
-        if ($category->products()->exists()) {
+        if ($category->products()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'Kategori tidak dapat dihapus karena masih memiliki produk.',
             ], 422);

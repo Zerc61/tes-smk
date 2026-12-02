@@ -156,12 +156,6 @@ class ProductController extends Controller
 
     public function destroy(Product $product): JsonResponse
     {
-        if ($product->transactionItems()->exists()) {
-            return response()->json([
-                'message' => 'Produk tidak dapat dihapus karena sudah pernah dipakai di transaksi.',
-            ], 422);
-        }
-
         $product->delete();
 
         return response()->json([

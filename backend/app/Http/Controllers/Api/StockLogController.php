@@ -16,7 +16,7 @@ class StockLogController extends Controller
             'type' => ['nullable', 'in:in,out'],
         ]);
 
-        $query = StockLog::with(['product:id,name,sku', 'user:id,name,role'])
+        $query = StockLog::with(['product:id,name,sku,image', 'user:id,name,role'])
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 

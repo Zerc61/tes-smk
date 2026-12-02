@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Transaksi Kasir Multi-Item (boleh dibuat Admin & Kasir)
     Route::post('/transactions', [TransactionController::class, 'store']);
+    Route::get('/transactions/history', [TransactionController::class, 'history']);
 
     // Khusus Admin: master data, laporan, dan audit log
     Route::middleware('role:admin')->group(function () {
