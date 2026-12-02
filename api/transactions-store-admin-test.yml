@@ -1,0 +1,59 @@
+info:
+  name: transactions-store-admin-test
+  type: http
+  seq: 41
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/transactions
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "items": [
+          {
+            "product_id": {{secondProductId}},
+            "quantity": 1
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("secondProductId")) {
+          throw new Error("Jalankan products-index-admin-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 201", function() {
+          expect(res.status).to.equal(201);
+        });
+        test("kasir transaksi admin", function() {
+          expect(res.body.data.cashier.role).to.equal("admin");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Buat transaksi sebagai Admin.
+
+  Endpoint transaksi memang dapat diakses Admin dan Kasir.
+
+  **Prasyarat:** `Login-test.yml` dan `products-index-admin-test.yml`.
+
+  **Ekspektasi:** HTTP 201 dan transaksi tercatat atas nama Admin.

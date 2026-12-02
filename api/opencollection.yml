@@ -1,0 +1,4 @@
+opencollection: 1.0.0
+info:
+  name: Mini POS API Test
+  description: Koleksi test API Mini POS (Laravel Sanctum) untuk role Admin dan Kasir.

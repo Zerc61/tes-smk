@@ -1,0 +1,51 @@
+info:
+  name: stock-logs-filter-type-in-test
+  type: http
+  seq: 52
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/stock-logs?type=in
+  params:
+    - name: type
+      value: "in"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("hasil filter tidak kosong", function() {
+          expect(res.body.data.length).to.be.at.least(1);
+        });
+        test("semua log bertipe in", function() {
+          res.body.data.forEach(function(log) {
+            expect(log.type).to.equal("in");
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Filter kartu stok untuk mutasi masuk (`type=in`).
+
+  **Prasyarat:** `products-store-test.yml` membuat stok awal.
+
+  **Ekspektasi:** HTTP 200 dan semua log bertipe `in`.

@@ -1,17 +1,37 @@
 info:
   name: logout-test
   type: http
-  seq: 3
+  seq: 99
 
 http:
   method: POST
   url: http://127.0.0.1:8000/api/logout
+  headers:
+    - name: Accept
+      value: application/json
   body:
     type: json
     data: ""
   auth:
     type: bearer
-    token: "{{token}}"
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar("adminToken", "");
+          bru.setVar("token", "");
+        }
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("pesan logout", function() {
+          expect(res.body.message).to.contain("berhasil keluar");
+        });
 
 settings:
   encodeUrl: true
@@ -20,4 +40,11 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: true
 
-docs: Logout dan cabut token aktif. Isi variabel Bruno `token` dengan token dari Login-test.
+docs: |-
+  Logout Admin dan cabut token aktif.
+
+  **Prasyarat:** `Login-test.yml`.
+
+  **Ekspektasi:** HTTP 200 dan token Admin tidak berlaku lagi.
+
+  **Catatan:** request ini diurutkan paling akhir (`seq: 99`) karena akan mengosongkan `adminToken` dan `token`.

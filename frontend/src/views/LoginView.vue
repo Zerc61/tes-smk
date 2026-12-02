@@ -54,7 +54,7 @@ const submitLogin = async () => {
             type="email"
             required
             autocomplete="username"
-            placeholder="admin@test.com"
+            placeholder="email"
           />
         </label>
         <label class="field">

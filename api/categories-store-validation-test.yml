@@ -1,0 +1,45 @@
+info:
+  name: categories-store-validation-test
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/categories
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Minuman"
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 422", function() {
+          expect(res.status).to.equal(422);
+        });
+        test("error name tersedia", function() {
+          expect(res.body.errors).to.have.property("name");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Buat kategori dengan nama yang sudah ada (`Minuman`).
+
+  **Ekspektasi:** HTTP 422 dan error validasi pada field `name`.

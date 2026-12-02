@@ -1,0 +1,54 @@
+info:
+  name: products-index-category-test
+  type: http
+  seq: 23
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/products?category_id={{firstCategoryId}}
+  params:
+    - name: category_id
+      value: "{{firstCategoryId}}"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("firstCategoryId")) {
+          throw new Error("Jalankan categories-index-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("semua produk sesuai kategori", function() {
+          const categoryId = Number(bru.getVar("firstCategoryId"));
+          res.body.data.forEach(function(product) {
+            expect(product.category_id).to.equal(categoryId);
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Filter produk berdasarkan `category_id`.
+
+  **Prasyarat:** `categories-index-test.yml`.
+
+  **Ekspektasi:** HTTP 200 dan semua produk memiliki kategori yang diminta.

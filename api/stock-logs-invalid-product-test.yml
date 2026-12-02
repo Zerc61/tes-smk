@@ -1,0 +1,44 @@
+info:
+  name: stock-logs-invalid-product-test
+  type: http
+  seq: 54
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/stock-logs?product_id=999999
+  params:
+    - name: product_id
+      value: "999999"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 422", function() {
+          expect(res.status).to.equal(422);
+        });
+        test("error product_id tersedia", function() {
+          expect(res.body.errors).to.have.property("product_id");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Filter kartu stok dengan `product_id` yang tidak ada.
+
+  **Ekspektasi:** HTTP 422 dan error validasi pada field `product_id`.

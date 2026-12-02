@@ -1,0 +1,59 @@
+info:
+  name: stock-logs-filter-product-test
+  type: http
+  seq: 51
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/stock-logs?product_id={{firstProductId}}
+  params:
+    - name: product_id
+      value: "{{firstProductId}}"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("firstProductId")) {
+          throw new Error("Jalankan products-index-admin-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("hasil filter tidak kosong", function() {
+          expect(res.body.data.length).to.be.at.least(1);
+        });
+        test("semua log sesuai produk", function() {
+          const productId = Number(bru.getVar("firstProductId"));
+          res.body.data.forEach(function(log) {
+            expect(log.product_id).to.equal(productId);
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Filter kartu stok berdasarkan produk.
+
+  **Query:** `product_id={{firstProductId}}`.
+
+  **Prasyarat:** `products-index-admin-test.yml` dan `transactions-store-test.yml`.
+
+  **Ekspektasi:** HTTP 200 dan semua log memiliki `product_id` yang diminta.

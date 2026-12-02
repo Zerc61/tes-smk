@@ -1,0 +1,39 @@
+info:
+  name: me-unauthenticated-test
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/me
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 401", function() {
+          expect(res.status).to.equal(401);
+        });
+        test("pesan unauthenticated", function() {
+          expect(res.body.message).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Akses `/me` tanpa token Bearer.
+
+  **Ekspektasi:** HTTP 401 Unauthenticated.

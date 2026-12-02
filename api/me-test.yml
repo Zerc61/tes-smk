@@ -1,23 +1,43 @@
 info:
   name: me-test
   type: http
-  seq: 2
+  seq: 5
 
 http:
   method: GET
   url: http://127.0.0.1:8000/api/me
+  headers:
+    - name: Accept
+      value: application/json
   body:
     type: json
     data: ""
   auth:
     type: bearer
-    token: "{{token}}"
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("user admin sesuai", function() {
+          expect(res.body.user.email).to.equal("admin@test.com");
+          expect(res.body.user.role).to.equal("admin");
+        });
 
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: false
+  forwardAuthorizationHeader: true
 
-docs: Ambil profil user yang sedang login. Isi variabel Bruno `token` dengan token dari Login-test.
+docs: |-
+  Ambil profil Admin yang sedang login.
+
+  **Prasyarat:** jalankan `Login-test.yml`.
+
+  **Header:** Bearer `{{adminToken}}`.

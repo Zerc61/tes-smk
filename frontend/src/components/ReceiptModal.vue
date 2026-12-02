@@ -74,7 +74,7 @@ const printReceipt = () => {
             <header class="receipt-store">
               <h3>MINI POS</h3>
               <p>Toko Serba Ada</p>
-              <p>Jl. Merdeka No. 10, Jakarta</p>
+              <p>Jl. Simo No. 10, Surabaya</p>
               <p>Telp. 0812-3456-7890</p>
             </header>
 

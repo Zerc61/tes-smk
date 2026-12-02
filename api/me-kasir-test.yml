@@ -1,0 +1,43 @@
+info:
+  name: me-kasir-test
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/me
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{kasirToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("user kasir sesuai", function() {
+          expect(res.body.user.email).to.equal("kasir@test.com");
+          expect(res.body.user.role).to.equal("kasir");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Ambil profil Kasir yang sedang login.
+
+  **Prasyarat:** jalankan `login-kasir-test.yml`.
+
+  **Header:** Bearer `{{kasirToken}}`.

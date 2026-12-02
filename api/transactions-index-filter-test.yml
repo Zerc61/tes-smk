@@ -1,0 +1,51 @@
+info:
+  name: transactions-index-filter-test
+  type: http
+  seq: 46
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/transactions?start_date=2000-01-01&end_date=2100-12-31
+  params:
+    - name: start_date
+      value: "2000-01-01"
+      type: query
+    - name: end_date
+      value: "2100-12-31"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("filter tanggal diterima", function() {
+          expect(res.body.summary.total_transactions).to.be.at.least(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Laporan transaksi dengan rentang tanggal lebar.
+
+  **Query:** `start_date=2000-01-01&end_date=2100-12-31`.
+
+  **Prasyarat:** `transactions-store-test.yml` atau transaksi lain sudah ada.
+
+  **Ekspektasi:** HTTP 200 dan transaksi dalam rentang tersebut ikut terhitung.

@@ -1,0 +1,57 @@
+info:
+  name: products-update-forbidden-test
+  type: http
+  seq: 28
+
+http:
+  method: PUT
+  url: http://127.0.0.1:8000/api/products/{{firstProductId}}
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "category_id": {{firstCategoryId}},
+        "name": "Diubah Kasir",
+        "sku": "{{firstProductSku}}",
+        "purchase_price": 1000,
+        "selling_price": 2000,
+        "stock": 1
+      }
+  auth:
+    type: bearer
+    token: "{{kasirToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("firstProductId") || !bru.getVar("firstCategoryId")) {
+          throw new Error("Jalankan products-index-admin-test.yml dan categories-index-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 403", function() {
+          expect(res.status).to.equal(403);
+        });
+        test("pesan akses ditolak", function() {
+          expect(res.body.message).to.contain("Akses ditolak");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Kasir mencoba mengubah produk.
+
+  **Prasyarat:** `login-kasir-test.yml`, `products-index-admin-test.yml`, `categories-index-test.yml`.
+
+  **Ekspektasi:** HTTP 403.

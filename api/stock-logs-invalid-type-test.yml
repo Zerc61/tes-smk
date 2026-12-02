@@ -1,0 +1,44 @@
+info:
+  name: stock-logs-invalid-type-test
+  type: http
+  seq: 53.5
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/stock-logs?type=invalid
+  params:
+    - name: type
+      value: "invalid"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 422", function() {
+          expect(res.status).to.equal(422);
+        });
+        test("error type tersedia", function() {
+          expect(res.body.errors).to.have.property("type");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Filter kartu stok dengan `type` yang tidak dikenal.
+
+  **Ekspektasi:** HTTP 422 dan error validasi pada field `type`.

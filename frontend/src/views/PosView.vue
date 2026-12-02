@@ -62,6 +62,14 @@ const filteredProducts = computed(() =>
 
 const findProduct = (id) => products.value.find((product) => product.id === Number(id));
 
+const cartQuantity = (productId) =>
+  Number(cart.value.find((row) => Number(row.product_id) === Number(productId))?.quantity) || 0;
+
+const remainingStock = (product) =>
+  Math.max(0, Number(product.stock) - cartQuantity(product.id));
+
+const isProductUnavailable = (product) => remainingStock(product) === 0;
+
 const cartItems = computed(() =>
   cart.value
     .map((row) => {
@@ -101,6 +109,9 @@ const canSubmit = computed(
 const addProduct = (product) => {
   message.value = '';
   errorMsg.value = '';
+  if (isProductUnavailable(product)) {
+    return;
+  }
   const existing = cart.value.find((row) => Number(row.product_id) === product.id);
   if (existing) {
     existing.quantity += 1;
@@ -115,7 +126,8 @@ const removeItem = (productId) => {
 
 const increaseQty = (productId) => {
   const row = cart.value.find((item) => Number(item.product_id) === productId);
-  if (row) {
+  const product = findProduct(productId);
+  if (row && product && row.quantity < Number(product.stock)) {
     row.quantity += 1;
   }
 };
@@ -125,15 +137,6 @@ const decreaseQty = (productId) => {
   if (row && row.quantity > 1) {
     row.quantity -= 1;
   }
-};
-
-const updateQty = (productId, event) => {
-  const row = cart.value.find((item) => Number(item.product_id) === productId);
-  const value = Math.max(1, parseInt(event.target.value, 10) || 1);
-  if (row) {
-    row.quantity = value;
-  }
-  event.target.value = value;
 };
 
 const formatRupiah = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
@@ -239,7 +242,12 @@ onMounted(fetchProducts);
       </div>
 
       <div v-if="!loading" class="product-grid">
-        <article v-for="product in filteredProducts" :key="product.id" class="product-card">
+        <article
+          v-for="product in filteredProducts"
+          :key="product.id"
+          class="product-card"
+          :class="{ 'is-unavailable': isProductUnavailable(product) }"
+        >
           <div class="product-image">
             <img
               class="product-photo"
@@ -248,8 +256,14 @@ onMounted(fetchProducts);
               loading="lazy"
               @error="handleProductImageError"
             />
-            <span class="stock-chip" :class="{ 'is-low': Number(product.stock) <= 5 }">
-              Stok {{ product.stock }}
+            <span
+              class="stock-chip"
+              :class="{
+                'is-low': !isProductUnavailable(product) && Number(product.stock) <= 5,
+                'is-out': isProductUnavailable(product),
+              }"
+            >
+              {{ isProductUnavailable(product) ? 'Stok habis' : `Stok ${product.stock}` }}
             </span>
           </div>
           <div>
@@ -264,7 +278,7 @@ onMounted(fetchProducts);
               type="button"
               class="btn btn-primary btn-icon"
               :aria-label="`Tambah ${product.name}`"
-              :disabled="submitting"
+              :disabled="submitting || isProductUnavailable(product)"
               @click="addProduct(product)"
             >
               <span class="material-symbols-outlined" aria-hidden="true">add</span>
@@ -334,36 +348,29 @@ onMounted(fetchProducts);
               </button>
             </div>
             <p class="cart-item-meta">
-              Rp {{ item.unitPrice.toLocaleString('id-ID') }} · Stok: {{ item.product.stock }}
+              Rp {{ item.unitPrice.toLocaleString('id-ID') }} ·
+              {{ remainingStock(item.product) === 0 ? 'Stok habis' : `Sisa ${remainingStock(item.product)}` }}
             </p>
             <div class="cart-item-bottom">
               <span class="cart-subtotal">
                 Rp {{ item.subtotal.toLocaleString('id-ID') }}
               </span>
-              <div class="qty-control">
+              <div class="qty-control" role="group" :aria-label="`Jumlah ${item.product.name}`">
                 <button
                   type="button"
                   class="qty-btn"
-                  aria-label="Kurangi jumlah"
+                  :aria-label="`Kurangi jumlah ${item.product.name}`"
                   :disabled="submitting || item.quantity <= 1"
                   @click="decreaseQty(item.product.id)"
                 >
                   <span class="material-symbols-outlined" aria-hidden="true">remove</span>
                 </button>
-                <input
-                  class="qty-input"
-                  type="number"
-                  min="1"
-                  :value="item.quantity"
-                  :aria-label="`Jumlah ${item.product.name}`"
-                  :disabled="submitting"
-                  @change="updateQty(item.product.id, $event)"
-                />
+                <span class="qty-value" aria-live="polite">{{ item.quantity }}</span>
                 <button
                   type="button"
                   class="qty-btn"
-                  aria-label="Tambah jumlah"
-                  :disabled="submitting"
+                  :aria-label="`Tambah jumlah ${item.product.name}`"
+                  :disabled="submitting || item.quantity >= Number(item.product.stock)"
                   @click="increaseQty(item.product.id)"
                 >
                   <span class="material-symbols-outlined" aria-hidden="true">add</span>

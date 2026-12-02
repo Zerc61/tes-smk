@@ -1,0 +1,42 @@
+info:
+  name: stock-logs-forbidden-test
+  type: http
+  seq: 55
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/stock-logs
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{kasirToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 403", function() {
+          expect(res.status).to.equal(403);
+        });
+        test("pesan akses ditolak", function() {
+          expect(res.body.message).to.contain("Akses ditolak");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Kasir mencoba mengakses kartu stok.
+
+  **Prasyarat:** `login-kasir-test.yml`.
+
+  **Ekspektasi:** HTTP 403 karena kartu stok khusus Admin.

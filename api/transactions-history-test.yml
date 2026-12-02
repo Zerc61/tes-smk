@@ -1,0 +1,57 @@
+info:
+  name: transactions-history-test
+  type: http
+  seq: 44
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/transactions/history
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{kasirToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("kasirId")) {
+          throw new Error("Jalankan login-kasir-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("summary tersedia", function() {
+          expect(res.body.summary).to.have.property("total_transactions");
+          expect(res.body.summary).to.have.property("total_revenue");
+        });
+        test("riwayat berisi transaksi kasir", function() {
+          expect(res.body.summary.total_transactions).to.be.at.least(1);
+        });
+        test("hanya transaksi milik kasir ini", function() {
+          const kasirId = Number(bru.getVar("kasirId"));
+          res.body.data.forEach(function(transaction) {
+            expect(transaction.cashier.id).to.equal(kasirId);
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Ambil riwayat transaksi milik Kasir yang sedang login.
+
+  **Prasyarat:** `login-kasir-test.yml` dan `transactions-store-test.yml`.
+
+  **Ekspektasi:** HTTP 200, hanya transaksi milik kasir tersebut yang muncul.

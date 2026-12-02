@@ -1,0 +1,60 @@
+info:
+  name: transactions-store-insufficient-stock-test
+  type: http
+  seq: 43
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/transactions
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "items": [
+          {
+            "product_id": {{firstProductId}},
+            "quantity": 999999
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{kasirToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("firstProductId")) {
+          throw new Error("Jalankan products-index-admin-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 422", function() {
+          expect(res.status).to.equal(422);
+        });
+        test("error items tersedia", function() {
+          expect(res.body.errors).to.have.property("items");
+        });
+        test("pesan stok tidak cukup", function() {
+          expect(res.body.message).to.contain("tidak cukup");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Buat transaksi dengan jumlah melebihi stok.
+
+  **Prasyarat:** `products-index-admin-test.yml`.
+
+  **Ekspektasi:** HTTP 422, pesan stok tidak cukup, dan tidak ada partial write.

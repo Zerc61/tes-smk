@@ -1,0 +1,47 @@
+info:
+  name: products-destroy-used-in-transaction-test
+  type: http
+  seq: 49
+
+http:
+  method: DELETE
+  url: http://127.0.0.1:8000/api/products/{{firstProductId}}
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("firstProductId")) {
+          throw new Error("Jalankan products-index-admin-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 422", function() {
+          expect(res.status).to.equal(422);
+        });
+        test("pesan produk sudah dipakai", function() {
+          expect(res.body.message).to.contain("transaksi");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Hapus produk yang sudah pernah dipakai pada transaksi.
+
+  **Prasyarat:** `products-index-admin-test.yml` dan `transactions-store-test.yml`.
+
+  **Ekspektasi:** HTTP 422 dan produk tidak dihapus agar histori transaksi tetap utuh.

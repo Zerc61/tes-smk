@@ -1,0 +1,57 @@
+info:
+  name: products-update-validation-test
+  type: http
+  seq: 29
+
+http:
+  method: PUT
+  url: http://127.0.0.1:8000/api/products/{{createdProductId}}
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "category_id": {{firstCategoryId}},
+        "name": "Produk Uji API Updated",
+        "sku": "PRD-001",
+        "purchase_price": 6000,
+        "selling_price": 9000,
+        "stock": 15
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("createdProductId") || !bru.getVar("firstCategoryId")) {
+          throw new Error("Jalankan products-store-test.yml dan categories-index-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 422", function() {
+          expect(res.status).to.equal(422);
+        });
+        test("error sku tersedia", function() {
+          expect(res.body.errors).to.have.property("sku");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Update produk memakai SKU milik produk lain (`PRD-001`).
+
+  **Prasyarat:** `products-store-test.yml` dan `categories-index-test.yml`.
+
+  **Ekspektasi:** HTTP 422 dan error validasi pada field `sku`.

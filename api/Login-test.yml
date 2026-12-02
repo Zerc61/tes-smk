@@ -6,6 +6,11 @@ info:
 http:
   method: POST
   url: http://127.0.0.1:8000/api/login
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
   body:
     type: json
     data: |-
@@ -16,6 +21,31 @@ http:
   auth:
     type: none
 
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body.token) {
+          bru.setVar("token", res.body.token);
+          bru.setVar("adminToken", res.body.token);
+          bru.setVar("adminId", res.body.user.id);
+          bru.setVar("adminName", res.body.user.name);
+        }
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("token admin tersedia", function() {
+          expect(res.body.token).to.be.a("string").and.not.empty;
+        });
+        test("role adalah admin", function() {
+          expect(res.body.user.role).to.equal("admin");
+        });
+        test("email admin benar", function() {
+          expect(res.body.user.email).to.equal("admin@test.com");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
@@ -23,4 +53,10 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: true
 
-docs: Login dengan akun demo admin. Simpan token dari response ke variabel Bruno `token` untuk request lain.
+docs: |-
+  Login sebagai Admin demo.
+
+  **Prasyarat:** database sudah dijalankan dengan `php artisan migrate --seed`.
+
+  **Variabel yang disimpan:** `token`, `adminToken`, `adminId`, `adminName`.
+  Jalankan request ini lebih dulu sebelum request Admin lainnya.

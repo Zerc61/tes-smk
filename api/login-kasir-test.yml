@@ -1,0 +1,61 @@
+info:
+  name: login-kasir-test
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/login
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "kasir@test.com",
+        "password": "password"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body.token) {
+          bru.setVar("kasirToken", res.body.token);
+          bru.setVar("kasirId", res.body.user.id);
+          bru.setVar("kasirName", res.body.user.name);
+        }
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("token kasir tersedia", function() {
+          expect(res.body.token).to.be.a("string").and.not.empty;
+        });
+        test("role adalah kasir", function() {
+          expect(res.body.user.role).to.equal("kasir");
+        });
+        test("email kasir benar", function() {
+          expect(res.body.user.email).to.equal("kasir@test.com");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Login sebagai Kasir demo.
+
+  **Prasyarat:** database sudah dijalankan dengan `php artisan migrate --seed`.
+
+  **Variabel yang disimpan:** `kasirToken`, `kasirId`, `kasirName`.
+  Jalankan request ini lebih dulu sebelum request Kasir lainnya.

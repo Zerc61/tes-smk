@@ -1,0 +1,77 @@
+info:
+  name: transactions-store-test
+  type: http
+  seq: 40
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/transactions
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "items": [
+          {
+            "product_id": {{firstProductId}},
+            "quantity": 1
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{kasirToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("firstProductId")) {
+          throw new Error("Jalankan products-index-admin-test.yml terlebih dahulu.");
+        }
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("lastInvoiceNumber", res.body.data.invoice_number);
+          bru.setVar("lastTransactionId", res.body.data.id);
+        }
+    - type: tests
+      code: |-
+        test("status 201", function() {
+          expect(res.status).to.equal(201);
+        });
+        test("pesan berhasil", function() {
+          expect(res.body.message).to.contain("berhasil disimpan");
+        });
+        test("invoice tersedia", function() {
+          expect(res.body.data.invoice_number).to.be.a("string").and.not.empty;
+        });
+        test("total sesuai", function() {
+          expect(res.body.data.total_amount).to.be.a("string");
+        });
+        test("satu item transaksi", function() {
+          expect(res.body.data.items).to.have.lengthOf(1);
+        });
+        test("kasir transaksi benar", function() {
+          expect(res.body.data.cashier.role).to.equal("kasir");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Buat transaksi sebagai Kasir dan kurangi stok otomatis.
+
+  **Prasyarat:** `login-kasir-test.yml` dan `products-index-admin-test.yml`.
+
+  **Variabel yang disimpan:** `lastInvoiceNumber`, `lastTransactionId`.
+
+  **Ekspektasi:** HTTP 201, invoice dibuat, item tercatat, dan stok produk berkurang.

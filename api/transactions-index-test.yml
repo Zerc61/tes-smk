@@ -1,0 +1,46 @@
+info:
+  name: transactions-index-test
+  type: http
+  seq: 45
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/transactions
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("summary laporan tersedia", function() {
+          expect(res.body.summary).to.have.property("total_transactions");
+          expect(res.body.summary).to.have.property("total_revenue");
+        });
+        test("data transaksi adalah array", function() {
+          expect(res.body.data).to.be.an("array");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Ambil laporan seluruh transaksi (Admin).
+
+  **Prasyarat:** `Login-test.yml`.
+
+  **Ekspektasi:** HTTP 200, `summary` berisi total transaksi dan omzet, `data` berisi transaksi terbaru.

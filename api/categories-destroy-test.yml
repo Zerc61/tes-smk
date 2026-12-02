@@ -1,0 +1,47 @@
+info:
+  name: categories-destroy-test
+  type: http
+  seq: 17
+
+http:
+  method: DELETE
+  url: http://127.0.0.1:8000/api/categories/{{createdCategoryId}}
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("createdCategoryId")) {
+          throw new Error("Jalankan categories-store-test.yml terlebih dahulu.");
+        }
+    - type: tests
+      code: |-
+        test("status 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("pesan berhasil", function() {
+          expect(res.body.message).to.contain("dihapus");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Hapus kategori hasil `categories-store-test.yml`.
+
+  **Prasyarat:** `categories-store-test.yml`.
+
+  **Ekspektasi:** HTTP 200 dan kategori berhasil dihapus.
